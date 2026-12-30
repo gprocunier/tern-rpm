@@ -49,18 +49,18 @@ BuildRequires:  zstd
 Requires:       bash
 Requires:       fontconfig
 Requires:       hicolor-icon-theme
-Requires:       libglvnd-egl
-Requires:       libwayland-client
-Requires:       libwayland-cursor
-Requires:       libwayland-egl
-Requires:       libxcb
-Requires:       libxkbcommon
+Requires:       libEGL.so.1()(64bit)
+Requires:       libwayland-client.so.0()(64bit)
+Requires:       libwayland-cursor.so.0()(64bit)
+Requires:       libwayland-egl.so.1()(64bit)
+Requires:       libxcb.so.1()(64bit)
+Requires:       libxkbcommon.so.0()(64bit)
 Requires:       mesa-dri-drivers
-Requires:       mesa-libEGL
-Requires:       vulkan-loader
+Requires:       libEGL_mesa.so.0()(64bit)
+Requires:       libvulkan.so.1()(64bit)
 Requires:       xkeyboard-config
-Recommends:     libglvnd-gles
-Recommends:     libxkbcommon-x11
+Recommends:     libGLESv2.so.2()(64bit)
+Recommends:     libxkbcommon-x11.so.0()(64bit)
 Recommends:     xdg-utils
 
 %description
@@ -93,6 +93,7 @@ cargo build -p tern --bin tern --no-default-features --features tern/luau-jit,te
 %install
 install -Dm0755 "target/%{_target_cpu}-unknown-linux-gnu/ci/tern" "%{buildroot}%{_bindir}/tern"
 strip --strip-unneeded "%{buildroot}%{_bindir}/tern"
+install -Dm0644 rpm/packaging/tern.1 "%{buildroot}%{_mandir}/man1/tern.1"
 for size in 16 32 48 64 128 256 512 1024; do
     install -Dm0644 "app/tern/assets/icon/png/tern-$size.png" \
         "%{buildroot}%{_datadir}/icons/hicolor/${size}x${size}/apps/%{appid}.png"
@@ -111,6 +112,7 @@ python3 rpm/scripts/smoke.py "%{buildroot}%{_bindir}/tern" '%{version}' '%{upstr
 %license LICENSE THIRD-PARTY-NOTICES.txt PACKAGING-LICENSE
 %doc rpm/verification/%{_target_cpu}.dependencies
 %{_bindir}/tern
+%{_mandir}/man1/tern.1*
 %{_datadir}/applications/%{appid}.desktop
 %{_datadir}/applications/%{appid}.url.desktop
 %{_datadir}/icons/hicolor/*/apps/%{appid}.png

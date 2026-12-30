@@ -1,17 +1,128 @@
 # Stencil Tern RPMs
 
-This repository packages [Tern](https://stencil.so/tern), the multiplexing terminal from [stencil-hq/tern](https://github.com/stencil-hq/tern). Each RPM release comes from one verified stable upstream commit. The [COPR project](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/) compiles the same source RPM natively on the eight chroots in [targets.txt](targets.txt).
+[Tern](https://stencil.so/tern) is a multiplexing terminal from [stencil-hq/tern](https://github.com/stencil-hq/tern). This independent packaging project builds the same **stable release from source** on Fedora 45, Fedora Rawhide, CentOS Stream 10 and RHEL 10, on x86_64 and aarch64.
 
-The packaging is independent of Stencil. There are no upstream Tern executables in the source RPM. Fedora Rawhide tracks the same stable release as the other targets. Check [builds](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/builds/) and the [release workflow](https://github.com/gprocunier/tern-rpm/actions/workflows/update-upstream.yml) for the status of each target.
+Check [COPR builds](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/builds/) and [per-target verification](https://github.com/gprocunier/tern-rpm/actions/workflows/update-upstream.yml) before installing. A successful build alone says nothing about the DNF transaction. [targets.txt](targets.txt) is the authoritative list. The workflow derives its matrix from this file and compares it to the [project](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/).
 
-## Desktop integration
+## Installation
 
-The RPM owns `/usr/bin/tern`, hicolor application icons, a launcher and a separate hidden `tern:` URI handler. It does not set your default terminal, file manager or text editor. DNF owns application upgrades. Tern's first-run registration, user-local executable link and self-update are disabled for the packaged installation. Sharing, reconnecting hosts, crash submission and automatic tool updates default to off. The RPM starts no services, installs no agents and never edits home directories.
+Install the COPR plugin for your distribution if it is missing.
 
-If you previously installed the tarball, quit that copy and inspect `type -a tern`, your user application menu and `~/.local/share/applications/so.stencil.tern*.desktop`. Use the **old** installation's unregister command if appropriate. Retire only the links and launchers you recognize as belonging to that copy. A stale local executable can precede `/usr/bin/tern` in your PATH, and a user desktop entry can shadow the system one. Keep your configuration and sessions.
+```bash
+# Fedora, DNF 5
+sudo dnf install dnf5-plugins
 
-## Build inputs
+# CentOS Stream and RHEL, DNF 4
+sudo dnf install dnf-plugins-core
+```
 
-The release path authenticates the upstream commit with Stencil's signed stable manifest, pins the codeload archive separately and uses the verified Rust nightly for both GNU/Linux architectures. The binary builds and checks run offline. Optional embedded browser engines are outside the core dependencies. The EL target policy is BaseOS and AppStream, without EPEL.
+Enable **one** matching chroot. Choose the command for your distribution. Use a registered RHEL system with BaseOS and AppStream for RHEL.
 
-Packaging code is MIT licensed. The packaged application and bundled components retain their own licenses and notices.
+```bash
+# Fedora 45
+sudo dnf copr enable greg-at-redhat/tern "fedora-45-$(uname -m)"
+# Fedora Rawhide
+sudo dnf copr enable greg-at-redhat/tern "fedora-rawhide-$(uname -m)"
+# CentOS Stream 10
+sudo dnf copr enable greg-at-redhat/tern "centos-stream-10-$(uname -m)"
+# RHEL 10
+sudo dnf copr enable greg-at-redhat/tern "rhel-10-$(uname -m)"
+```
+
+For example, on RHEL 10 aarch64 the explicit command is `sudo dnf copr enable greg-at-redhat/tern rhel-10-aarch64`. Check the proposed repository, the [project signing key](https://download.copr.fedorainfracloud.org/results/greg-at-redhat/tern/pubkey.gpg) and the transaction. The repository base is `https://download.copr.fedorainfracloud.org/results/greg-at-redhat/tern/CHROOT/` with your exact chroot substituted. Leave signature checks enabled.
+
+```bash
+sudo dnf install tern
+dnf info --installed tern
+rpm -V tern
+/usr/bin/tern --version
+/usr/bin/tern
+```
+
+## Update and removal
+
+Use `sudo dnf upgrade tern`. Save work before quitting any active shells. Use `sudo dnf remove tern` to remove the package. To stop using the repository, run `sudo dnf copr disable greg-at-redhat/tern`. These operations leave user settings and data in your home directory.
+
+The RPM owns `/usr/bin/tern`, hicolor icons, a launcher and a hidden `tern:` link handler. It leaves your default browser, terminal, file manager and text editor alone. The package suppresses first-run registration and local command links, blocks `tern register` and prevents the application updater from replacing the binary. Sharing, reconnecting hosts, crash submission and automatic tool updates default to off. The RPM starts no services and installs no agents. Tern can start its local per-user session daemon when you open it.
+
+If you previously installed the tarball, quit that copy and inspect `type -a tern`, your application menu and `~/.local/share/applications/so.stencil.tern*.desktop`. Use the old installation's unregister command if appropriate. Retire only links and launchers you recognize as belonging to the old copy. A user-local binary or desktop entry can shadow the system one. No RPM scriptlet edits your home directory.
+
+## Provenance and build method
+
+1. [The updater](scripts/update-upstream.py) filters [all release pages](https://github.com/stencil-hq/tern/releases) for published stable `vMAJOR.MINOR.PATCH` versions, compares numeric components, and resolves both the old and the proposed tags to commits. A downgrade or moved tag stops publication.
+2. [trust.py](scripts/trust.py) verifies the exact bytes `stencil.build-manifest.v1\n` followed by the untouched manifest using RSA PKCS#1 v1.5 and SHA-256. The [pinned public key](stencil-release.pem) was reviewed against [install.sh](https://github.com/stencil-hq/tern/blob/v1.0.7/install.sh) and [signed.rs](https://github.com/stencil-hq/tern/blob/v1.0.7/app/tern/src/signed.rs). The SHA-256 of its DER SubjectPublicKeyInfo is `180505705a13dba0720635eca51042e9c266734d6a060a3b36732fb2d5e97ad2`. Product, channel, version, exact source commit, signature and record format must match. The installer is never executed.
+3. The manifest authenticates the source reference. The spec separately pins the SHA-256 of `https://codeload.github.com/stencil-hq/tern/tar.gz/COMMIT` and the normalized Linux source archive. Source preparation checks both, the upstream key set, the release feature flags and the toolchain date. It verifies the official [Rust distribution key](https://static.rust-lang.org/rust-key.gpg.ascii) fingerprint `108F66205EAEB0AAA8DD5E1C85AB96E6FA1BE5FE`, the signed dated channel and six SHA-256 pins for Cargo, rustc and rust-std. Only the target compiler is extracted in the binary build. No Tern binaries are downloaded.
+4. [The SRPM entry point](.copr/Makefile) prepares one SRPM with both architectures' inputs. [make-srpm.sh](scripts/make-srpm.sh) runs `cargo vendor --locked`, validates both target graphs offline, tests patch applicability and stores the signed release, notices, dependency inventories and verification material alongside the build inputs. The upstream lock and Stencil's patches stay intact. The binary build rechecks the inputs and uses `--offline --locked`.
+5. [tern.spec](tern.spec) selects the native GNU/Linux target from the RPM architecture. It sets `TERN_VERSION` without `v` and `TERN_BUILD_COMMIT` from the upstream pin. It follows [the release script](https://github.com/stencil-hq/tern/blob/v1.0.7/tools/build/package-tern.sh) with `--no-default-features --features tern/luau-jit,tern/devtools --profile ci`. The downstream build limits Cargo to four jobs, limits the main crate's compiler frontend, omits debug tables and disables LTO for builder memory. It keeps the shipping configuration and strips the executable. It never uses a packaging SHA or workstation CPU tuning.
+
+### Dependency and redistribution review
+
+The [COPR eligibility rules](https://docs.copr.fedorainfracloud.org/user_documentation.html#what-i-can-build-in-copr) apply to build inputs as well as installed files. The source RPM includes the Rust sources, including MPL-2.0 components, and both architecture dependency inventories. Find it in the corresponding [COPR build results](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/builds/). The RPM installs `LICENSE`, `THIRD-PARTY-NOTICES.txt` and `PACKAGING-LICENSE` under `/usr/share/licenses/tern/`. Use `rpm -qd tern` for the installed dependency inventory.
+
+- The upstream code and packaging are MIT licensed. The spec also accounts for bundled libraries, data, grammars, fonts and artwork. `LicenseRef-TextMate` refers to the permissive Packages text in `lib/syntax/src/syntaxes/licenses/sublimehq-Packages-LICENSE.txt` reproduced in the notices. OFL, Bitstream Vera and LPPL cover fonts, including Latin Modern Math under GUST. Icon glyphs include CC BY 4.0 artwork. CC0 applies to content such as Git ignore templates. The Linux tar replaces provider logos outside the documented LobeHub list with the original generic [provider icon](packaging/provider.svg).
+- [linux-inputs.py](scripts/linux-inputs.py) generates a Linux resolution overlay using the pinned Cargo lockfile-path setting. The derived lock changes only the source and checksum of the explicit local paths. The unsupported Windows import libraries, WebView2 bindings and unused CC0-only `tiny-keccak` are excluded. Metadata-only replacements deliberately cannot compile. The required CC0-only `to_method` is replaced by [two independently implemented MIT conversion methods](packaging/to_method.rs) using standard Rust traits. For dual-licensed crates the build uses the allowed alternative. Non-Linux objects and test binaries in four source crates are pruned only after checksum verification.
+- [policy.py](scripts/policy.py) compares license declarations, notices and font digests to the [reviewed inventory](packaging/license-policy.json). Unexpected changes require review. Inspect new texts and actual inputs against [Fedora's license data](https://docs.fedoraproject.org/en-US/legal/allowed-licenses/) before updating the inventory. Never approve a new inventory solely because it was generated.
+- Native EL builds target the original CentOS Stream and RHEL chroots. No external build repos are configured. The monitor checks the actual build log for EPEL and distinguishes CRB or CodeReady Builder metadata from package transactions. Runtime tests allow only BaseOS, AppStream and this COPR on EL. WPE and WebKitGTK are optional. Wayland, EGL and Mesa software rendering are explicit runtime requirements. X11 keyboard integration and optional system helpers are weak dependencies.
+
+### Tests and limitations
+
+`%check` runs the downstream conversion test, the upstream `stencil-term` library tests, desktop validation and an unprivileged shell and session test before the native build can pass. Version 1.0.7 omits `screen-tss5.bin` and `history-tsh3.bin` from the repository. [The fixture guard](packaging/test-fixtures.sh) excludes exactly the three tests in that unchanged legacy snapshot module only while both fixtures are missing. A partial fixture set or unreviewed module change fails. Both files restore full coverage. The Bash alias test clears the distro's extra prompt hook in the test fixture. It retains the original hostile alias assertions.
+
+The verification matrix uses separate native Linux x86_64 and Arm64 runners. Each job checks the build ID, tag, target state, RPM metadata and build logs, then starts a fresh image, explicitly selects the chroot and checks the COPR key, signature, DNF origin, NEVRA, ELF machine, full commit, desktop entries and runtime dependencies. An unprivileged test user starts a shell, detaches and reconnects to the same process. A separate Weston compositor tests two actual graphical launches, including reattachment. These checks use software rendering. They do not exercise KDE, a physical GPU or optional browser engines.
+
+Upgrade coverage uses an unpublished, locally signed lower `Release: 0.1.test` of the same executable, made in a disposable offline helper, followed by a normal DNF upgrade from COPR. It verifies revision replacement, signatures and user data preservation. It does not exercise configuration migration between two upstream versions. No test package or test signing key is published.
+
+The RHEL COPR builds run in the selected RHEL chroots. Hosted runtime checks use UBI 10 when no entitled RHEL image is available. **UBI results are explicitly marked incomplete for full RHEL**. To complete runtime checks, use an authorized native environment on each architecture with an entitled image and the corresponding RHEL BaseOS and AppStream repositories. Keep subscription material out of this repository and public jobs.
+
+## Local development
+
+Use Fedora with Python 3.11 or later, Git, GNU Make, RPM build tools, GNU tar, OpenSSL, GnuPG, curl, gzip, xz and zstd. The build obtains its own verified Rust toolchain. Build in a disposable working tree with adequate free disk and RAM. Native compilation of the large application crate can require more than 15 GiB of memory plus swap. The following commands start at the repository root.
+
+```bash
+sudo dnf install git-core make rpm-build rpmlint python3 openssl gnupg2 curl \
+  tar gzip xz zstd patch desktop-file-utils findutils diffutils cpio
+python3 -B -m unittest discover -s tests -v
+desktop-file-validate packaging/*.desktop
+rpmlint tern.spec
+out=$(mktemp -d)
+make -f .copr/Makefile srpm spec="$PWD/tern.spec" outdir="$out"
+rpm -qp --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' "$out"/*.src.rpm
+rpmlint "$out"/*.src.rpm
+```
+
+With an already configured [Mock](https://rpm-software-management.github.io/mock/) installation and a matching native worker, use a clean root to rebuild. Select the correct local profile, which can differ from the COPR chroot spelling. Use only authorized RHEL configurations.
+
+```bash
+mock -r "fedora-45-$(uname -m)" --clean
+mock -r "fedora-45-$(uname -m)" --rebuild "$out"/*.src.rpm
+```
+
+The test fixtures live in `tests/fixtures/`, desktop and source adjustments in `packaging/` and signature material in `verification/`. Generated archives, working roots and RPMs stay outside Git.
+
+## Release and recovery
+
+[GitHub Actions](.github/workflows/update-upstream.yml) checks at **00:23, 06:23, 12:23 and 18:23 UTC** (`23 */6 * * *`). [GitHub may delay scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Manual dispatch uses the same serialized workflow on `main`. A scheduled check after 45 days without commits can create an empty maintenance commit without triggering an RPM rebuild.
+
+```bash
+gh workflow run update-upstream.yml -R gprocunier/tern-rpm --ref main
+gh run list -R gprocunier/tern-rpm --workflow update-upstream.yml --limit 5
+gh run watch RUN_ID -R gprocunier/tern-rpm --exit-status
+copr-cli watch-build BUILD_ID
+```
+
+Read-only discovery and preflight jobs test the candidate before a small write job reconstructs the approved spec and material, compares the tested tree and rechecks the branch. The writer never executes upstream code. It publishes the immutable `tern-VERSION-RELEASE` tag and any version update atomically. The [package-scoped create webhook](https://docs.copr.fedorainfracloud.org/user_documentation.html#webhooks) triggers the native builds. No push hook, COPR API token or always-on workstation is involved.
+
+For an upstream update the numeric release resets to 1. For a packaging correction increment the numeric release in `tern.spec` and add a matching changelog entry. Commit on `main`, then dispatch. Keep existing tags immutable. The monitor also runs when no tag was needed. It checks pending jobs before deciding an event is missing, waits for metadata propagation and revalidates all targets. Inspect individual matrix logs for partial publication.
+
+For a transient build failure or missed delivery, use an authenticated workstation with `gh`, `copr-cli` and `python3-copr`. Inspect the original source and chroot logs and confirm the tag still points at the intended packaging commit. The first command below only shows the proposed recovery. The second rechecks the queue and submits only explicitly selected, missing or failed targets pinned to the tag's commit.
+
+```bash
+git fetch origin main --tags
+tag=tern-1.0.7-1  # substitute the affected immutable tag
+git switch --detach "$tag"
+python3 scripts/reconcile.py "$tag" --retry fedora-rawhide-aarch64
+python3 scripts/reconcile.py "$tag" --retry fedora-rawhide-aarch64 --execute
+git switch main
+```
+
+Do not retry a deterministic build failure unchanged. Correct the packaging and bump Release for all targets. For a verification-only failure, repair the test environment and dispatch again. A current release with a matching tag triggers no additional build.

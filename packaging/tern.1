@@ -1,0 +1,60 @@
+.TH TERN 1 "December 2026" "Stencil Tern" "User Commands"
+.SH NAME
+tern \- run shells in persistent graphical terminal sessions
+.SH SYNOPSIS
+.B tern
+.RI [ directory | file ]
+.br
+.B tern \-e
+.I program
+.RI [ arguments ...]
+.br
+.B tern
+.I command
+.RI [ arguments ...]
+.SH DESCRIPTION
+Tern displays terminal tabs and panes in a graphical window.
+A per-user daemon keeps local sessions alive across window closures.
+A directory argument selects a working directory.
+A file argument opens the file in a tab.
+.SH OPTIONS
+.TP
+.B \-e
+Run a command in a new tab. This option must come first.
+.TP
+.B \-\-version
+Print the upstream release and abbreviated commit.
+.TP
+.B \-\-help
+List supported commands. Append this option to a command for its syntax.
+.SH COMMANDS
+.TP
+.B ls
+List sessions associated with the local daemon.
+.TP
+.B new session
+Start a named session while the daemon is running.
+.TP
+.B docs
+Read the built-in manual.
+.TP
+.B daemon stop
+Stop the daemon and its running programs. Save your work first.
+.SH ENVIRONMENT
+.TP
+.B TERN_CONFIG_DIR
+Select the directory containing settings and other state.
+.TP
+.B TERN_DAEMON_SOCKET
+Select the local session socket.
+.SH PACKAGING
+The RPM supplies the executable, icons, desktop entry and URI handler.
+Use
+.B dnf upgrade tern
+for application updates.
+.SH SEE ALSO
+.BR bash (1),
+.BR dnf (8),
+.UR https://stencil.so/tern
+Tern project page
+.UE
