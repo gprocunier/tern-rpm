@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tern Link Handler
+NoDisplay=true
+Exec=/usr/bin/tern --open-url %u
+TryExec=/usr/bin/tern
+Icon=so.stencil.tern
+Terminal=false
+MimeType=x-scheme-handler/tern;

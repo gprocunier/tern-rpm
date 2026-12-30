@@ -1,0 +1,40 @@
+product tern
+version 1.0.6
+channel stable
+source stencil-hq/tern@d6485d8bb7d52c5ab791ce0daf5b822bf8baf749
+file 5a58d82ef88fe7f8d7ff67e6a1ea0f590f2cebcf4018ccdc121e8af0127ecb01 334083729 android-arm64 Tern-1.0.6-android-arm64-symbols.tar.gz
+file 34f5ca0808f3a2122055d2bbbef671d13a81741896086cad084b49c2e7632abf 304689043 android-arm64 Tern-1.0.6-android-arm64.apk
+file f545559be45faf2343e516800265e2a719ba4d90bc347e2cb623034a41b5a9e9 321565137 android-x86_64 Tern-1.0.6-android-x86_64-symbols.tar.gz
+file dd3f3e90bf962e41808668b5852a4c5368e68c9a7c24a8cf3bb0036d625301ae 319238029 android-x86_64 Tern-1.0.6-android-x86_64.apk
+file 7ff249f6d1f1d7cdd97f6ddea9ed3a6f2e0c652e45c844c790a4acb55edd4c84 299738015 linux-arm64 Tern-1.0.6-linux-arm64-symbols.tar.gz
+file 1cd87a662e84b2a3da20547ff2a9ddc7ad7df5ce3f0ebbd5da19792af9cd8576 122117341 linux-arm64 Tern-1.0.6-linux-arm64.tar.gz
+file 0aeda17e942281350c0db87809233b2c8949efe8a032b6bd68bec609d3732504 299464753 linux-musl-arm64 Tern-1.0.6-linux-musl-arm64-symbols.tar.gz
+file ed66cf146d80cba424cfc7662cd57545406014032caa71a339fa9dec997f2224 122046959 linux-musl-arm64 Tern-1.0.6-linux-musl-arm64.tar.gz
+file 07fb16885bdec334c1cb33a9a91d11eeaa6f34b723501f210f340cf6fb5a0cd9 286005344 linux-musl-x86_64 Tern-1.0.6-linux-musl-x86_64-symbols.tar.gz
+file 8a04566e1a585f8005b2ba9e4c37d01b2f99144eca985556b363a0656e25c9c0 129290743 linux-musl-x86_64 Tern-1.0.6-linux-musl-x86_64.tar.gz
+file d15e0325a57fdf2825d4af9916525d495eb5604f03a4db9ddebf0e92c8557f11 292126899 linux-x86_64 Tern-1.0.6-linux-x86_64-symbols.tar.gz
+file 7fcca1a344404fc92d71c4fa32658f0bfdb2a86307193aee922c2f2e961d2afb 129322240 linux-x86_64 Tern-1.0.6-linux-x86_64.tar.gz
+file 9efc4847bf9b3d049d234593c7ee5e332e71b413e6906ebd5799fc32952f9acd 401653424 macos-arm64 Tern-1.0.6-macos-arm64-symbols.zip
+file bdefca35e066f079d3374da40c9e23bbbe6ee0a4506cbcdda1cee1f6e2a67a4b 126320508 macos-arm64 Tern-1.0.6-macos-arm64.dmg
+file 80d427a65dc0b1ed3717a0f040043d5da18e40c4a926d5a2285198f06b7d2484 135066242 macos-arm64 Tern-1.0.6-macos-arm64.zip
+file 077e8497336c9d1152efe19e6ec0b68b352a6a936a72d00c8adb3a0eb7f050af 399328290 macos-x86_64 Tern-1.0.6-macos-x86_64-symbols.zip
+file 33875b74982c0dfaf7931bb586c016fbbc4edad28506a4545d1ed688b765ec38 133327501 macos-x86_64 Tern-1.0.6-macos-x86_64.dmg
+file c8b14ee4280fa5a84a84438bbf8148f091a5a1730ffcc76f268f92615dc662ca 144464695 macos-x86_64 Tern-1.0.6-macos-x86_64.zip
+file 3969d2ec82f35777dadc25eea65a9d3a972059337ef78a763d5f20bb8de1a127 81435744 windows-arm64 Tern-1.0.6-windows-arm64-setup.exe
+file 503ba027923eefc9a867a17ba98e4a0739447c107eb3811f28e19442ffa98bc9 342554707 windows-arm64 Tern-1.0.6-windows-arm64-symbols.zip
+file 6c4088f4fdfbcea82faeffdf2060d95c108db7e61baa8aac056c207da763bbf2 121053264 windows-arm64 Tern-1.0.6-windows-arm64.zip
+file ad8fa15746f96c8f51aa73bdcfafaeee202372c55044732575928d6d5798c003 90206512 windows-x86_64 Tern-1.0.6-windows-x86_64-setup.exe
+file 56c8c98695067a8201124777614328c69c62fba7e36c1ddc1ff14e7e5e787abc 339680023 windows-x86_64 Tern-1.0.6-windows-x86_64-symbols.zip
+file 1c509f1a3b5020e001b197c7581ad988faa2a2964a81a362480b200dd21d43ea 128096642 windows-x86_64 Tern-1.0.6-windows-x86_64.zip
+file 328d1ef852f4316d2dc4a4a42f66ae270dd1263d26d905f1edd1f6f045100796 127624 web-wasm32 stencil_tern_web.js
+file e9296c0a6f5c62bfa74f33a41cc842630dd28da40fb5e3196ac17c652e6b0b7b 123171863 web-wasm32 stencil_tern_web_bg.wasm
+file 3d24a351e3dc0c60d0899ffbb9a964bcf1ea5c26796a19438c04b5bd52b5558b 102739 web-wasm32 tern_player.js
+file 391b722ba9352d784c33e16206ac2e3baef7e54e79ebe00c934fc8dfd2a2df74 47605262 web-wasm32 tern_player_bg.wasm
+tree 746fbaedb3dfa374b6f851e59a480f296c618e02377e07f6f9d472fb0d21e395 linux-arm64
+tree b28246fdccdd7f5c53273937c025e503beb62b95c5747cf225495315bc19996f linux-musl-arm64
+tree 0c5bd3608e115d40e7dc85b51669698f9ab82edaaf211279c44e47168b2866a2 linux-musl-x86_64
+tree 896792a3dcb47ff085eeedc1692bc00fc77fa9bcf6200cdd9f4245e5e77e1e81 linux-x86_64
+tree cacbf7c22918a1c5c3fa593d7f50f77f436d90c5524ee93947a0a0bcb023e68c macos-arm64
+tree a1a3aefd914ac47546dd3ef7f50dc07f1828644e4df630acb9fba79806998b2b macos-x86_64
+tree f16ed85f5f2efaf1110d1eec9f88f0c723c2bad4d28d84f4919461ca369d063c windows-arm64
+tree ffaa05a4012187bb044da4b1099a26ad13fca21f3bfe77663dec0222d1df01b0 windows-x86_64

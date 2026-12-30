@@ -1,0 +1,106 @@
+--- a/app/tern/src/firstrun.rs
++++ b/app/tern/src/firstrun.rs
+@@ -716,5 +716,5 @@
+ #[cfg(any(target_os = "macos", target_os = "linux"))]
+ pub(crate) fn in_store(exe: &Path) -> bool {
+-	STORES.iter().any(|store| exe.starts_with(store))
++	exe == Path::new("/usr/bin/tern") || STORES.iter().any(|store| exe.starts_with(store))
+ }
+ 
+--- a/app/tern/src/update.rs
++++ b/app/tern/src/update.rs
+@@ -1060,4 +1060,7 @@
+ /// read-only folder.
+ pub fn installation(exe: &Path) -> Result<Install, String> {
++	if cfg!(target_os = "linux") {
++		return Err("Tern is managed by RPM. Use dnf upgrade tern.".to_owned());
++	}
+ 	if crate::commit().is_none() {
+ 		return Err(
+--- a/lib/window/src/cli.rs
++++ b/lib/window/src/cli.rs
+@@ -308,4 +308,7 @@
+ /// Arguments were given.
+ pub fn associate<A: App>(register: bool, args: &[String]) -> Result<ExitCode, Usage> {
++	if cfg!(target_os = "linux") && register && A::NAME == "tern" {
++		return Ok(fail::<A>("Tern desktop registration is managed by RPM."));
++	}
+ 	let verb = if register { "register" } else { "unregister" };
+ 	if !args.is_empty() {
+--- a/app/tern/src/settings.rs
++++ b/app/tern/src/settings.rs
+@@ -1005,5 +1005,5 @@
+ 	/// service (`tern remote serve` as root, `/etc/tern/access.toml`).
+ 	#[side(host)]
+-	pub share_sessions:          bool = true,
++	pub share_sessions:          bool = false,
+ 	/// The session daemon shows its icon in the menu bar (macOS) or the
+ 	/// system tray (Windows, Linux desktops with one) for as long as it
+@@ -1016,5 +1016,5 @@
+ 	/// Hosts stay saved either way (`daemon::remote::hosts`): off, Settings ›
+ 	/// Hosts lists them to connect by hand.
+-	pub reconnect_hosts:         bool = true,
++	pub reconnect_hosts:         bool = false,
+ 	/// A remote host that cannot be reached, or whose connection drops,
+ 	/// says so in a notice; off, only its status in the host lists does. A
+@@ -1038,5 +1038,5 @@
+ 	/// (`view::hosts::update::auto`).
+ 	#[side(host | viewer)]
+-	pub auto_update:             bool = true,
++	pub auto_update:             bool = false,
+ 	/// The tools Tern manages (omp, ovnfs, ABKit: `crate::managed`) move to
+ 	/// their newest build on their own, checked at the updater's cadence;
+@@ -1045,5 +1045,5 @@
+ 	/// machine keeps its own.
+ 	#[side(host | viewer)]
+-	pub update_tools:            bool = true,
++	pub update_tools:            bool = false,
+ 	/// The first window after an update opens What's new, the release notes
+ 	/// since the version launched before (`crate::changelog`); off, it
+@@ -1055,5 +1055,5 @@
+ 	/// `TERN_CRASH_REPORTS=0|1` overrides it.
+ 	#[side(host | viewer)]
+-	pub crash_reports:           bool = true,
++	pub crash_reports:           bool = false,
+ 	/// Tern profiles itself in short random windows while the user is
+ 	/// active and keeps the aggregates in `perf.db` in the logs folder
+@@ -1078,5 +1078,5 @@
+ 	/// Tern registers there only when asked, and that switch shows and
+ 	/// changes the registration itself.
+-	pub desktop_integration:     bool = true,
++	pub desktop_integration:     bool = false,
+ 	/// How wide a program's settings sheet (omp's `/settings`) docks in
+ 	/// its pane (px, at least [`MIN_PREFS_WIDTH`]; the pane also keeps it
+@@ -1777,5 +1777,5 @@
+ 			/// On, as in [`Settings::default`].
+ 			fn default() -> Self {
+-				Self { crash_reports: true }
++				Self { crash_reports: false }
+ 			}
+ 		}
+@@ -1833,5 +1833,5 @@
+ 			/// On, as in [`Settings::default`].
+ 			fn default() -> Self {
+-				Self { share_sessions: true }
++				Self { share_sessions: false }
+ 			}
+ 		}
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1281,5 +1281,5 @@
+ # inherits from `release` would otherwise replace them.
+ [profile.ci.package.tern]
+-rustflags = ["-Zlocation-detail=none", "--cfg=stencil_shipping", "-Zthreads=8"]
++rustflags = ["-Zlocation-detail=none", "--cfg=stencil_shipping", "-Zthreads=1"]
+ 
+ # `release` with symbols kept for `samply`/Instruments.
+--- a/lib/term/src/shell.rs
++++ b/lib/term/src/shell.rs
+@@ -2813,6 +2813,7 @@
+ 		let integration = scratch("bash-hostile");
+ 		install(&integration).expect("install");
+ 		let hostile = concat!(
++			"unset PROMPT_COMMAND\n",
+ 			"for c in if then fi for do done case esac while return local declare printf read ",
+ 			"history cd unset export trap eval builtin; do alias $c=\"echo HOSTILE-$c\"; done",
+ 		);

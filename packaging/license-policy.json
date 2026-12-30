@@ -1,0 +1,2727 @@
+{
+  "crate_licenses": {
+    "accesskit": [
+      "MIT OR Apache-2.0"
+    ],
+    "accesskit_consumer": [
+      "MIT OR Apache-2.0"
+    ],
+    "accesskit_windows": [
+      "MIT OR Apache-2.0"
+    ],
+    "addr2line": [
+      "Apache-2.0 OR MIT"
+    ],
+    "adler2": [
+      "0BSD OR MIT OR Apache-2.0"
+    ],
+    "aead": [
+      "MIT OR Apache-2.0"
+    ],
+    "aes": [
+      "MIT OR Apache-2.0"
+    ],
+    "aes-gcm": [
+      "Apache-2.0 OR MIT"
+    ],
+    "agent-client-protocol-schema": [
+      "Apache-2.0"
+    ],
+    "ahash": [
+      "MIT OR Apache-2.0"
+    ],
+    "aho-corasick": [
+      "Unlicense OR MIT"
+    ],
+    "alloc-no-stdlib": [
+      "BSD-3-Clause"
+    ],
+    "alloc-stdlib": [
+      "BSD-3-Clause"
+    ],
+    "alloca": [
+      "MIT"
+    ],
+    "allocator-api2": [
+      "MIT OR Apache-2.0"
+    ],
+    "android-activity": [
+      "MIT OR Apache-2.0"
+    ],
+    "android-properties": [
+      "MIT"
+    ],
+    "android_system_properties": [
+      "MIT OR Apache-2.0"
+    ],
+    "anes": [
+      "MIT OR Apache-2.0"
+    ],
+    "anstyle": [
+      "MIT OR Apache-2.0"
+    ],
+    "anyhow": [
+      "MIT OR Apache-2.0"
+    ],
+    "approx": [
+      "Apache-2.0"
+    ],
+    "arbitrary": [
+      "MIT OR Apache-2.0"
+    ],
+    "arc-swap": [
+      "MIT OR Apache-2.0"
+    ],
+    "arraydeque": [
+      "MIT/Apache-2.0"
+    ],
+    "arrayref": [
+      "BSD-2-Clause"
+    ],
+    "arrayvec": [
+      "MIT OR Apache-2.0"
+    ],
+    "arrow-array": [
+      "Apache-2.0 AND MIT"
+    ],
+    "arrow-buffer": [
+      "Apache-2.0"
+    ],
+    "arrow-cmp": [
+      "Apache-2.0"
+    ],
+    "arrow-data": [
+      "Apache-2.0"
+    ],
+    "arrow-ipc": [
+      "Apache-2.0"
+    ],
+    "arrow-ord": [
+      "Apache-2.0"
+    ],
+    "arrow-schema": [
+      "Apache-2.0"
+    ],
+    "arrow-select": [
+      "Apache-2.0"
+    ],
+    "as-raw-xcb-connection": [
+      "MIT OR Apache-2.0"
+    ],
+    "ash": [
+      "MIT OR Apache-2.0"
+    ],
+    "asn1-rs": [
+      "MIT OR Apache-2.0"
+    ],
+    "asn1-rs-derive": [
+      "MIT OR Apache-2.0"
+    ],
+    "asn1-rs-impl": [
+      "MIT/Apache-2.0"
+    ],
+    "assert_matches": [
+      "MIT/Apache-2.0"
+    ],
+    "async-broadcast": [
+      "MIT OR Apache-2.0"
+    ],
+    "async-channel": [
+      "Apache-2.0 OR MIT"
+    ],
+    "async-trait": [
+      "MIT OR Apache-2.0"
+    ],
+    "atomig": [
+      "MIT/Apache-2.0"
+    ],
+    "atomig-macro": [
+      "MIT/Apache-2.0"
+    ],
+    "autocfg": [
+      "Apache-2.0 OR MIT"
+    ],
+    "av-data": [
+      "MIT"
+    ],
+    "base16ct": [
+      "Apache-2.0 OR MIT"
+    ],
+    "base64": [
+      "MIT OR Apache-2.0"
+    ],
+    "base64-simd": [
+      "MIT"
+    ],
+    "base64ct": [
+      "Apache-2.0 OR MIT"
+    ],
+    "bevy_mikktspace": [
+      "Zlib AND (MIT OR Apache-2.0)"
+    ],
+    "bincode": [
+      "MIT"
+    ],
+    "bit-set": [
+      "Apache-2.0 OR MIT"
+    ],
+    "bit-vec": [
+      "Apache-2.0 OR MIT"
+    ],
+    "bitflags": [
+      "MIT OR Apache-2.0",
+      "MIT/Apache-2.0"
+    ],
+    "block-buffer": [
+      "MIT OR Apache-2.0"
+    ],
+    "block-padding": [
+      "MIT OR Apache-2.0"
+    ],
+    "block2": [
+      "MIT"
+    ],
+    "brotli": [
+      "BSD-3-Clause AND MIT"
+    ],
+    "brotli-decompressor": [
+      "BSD-3-Clause/MIT"
+    ],
+    "bs58": [
+      "MIT/Apache-2.0"
+    ],
+    "bstr": [
+      "MIT OR Apache-2.0"
+    ],
+    "bumpalo": [
+      "MIT OR Apache-2.0"
+    ],
+    "by_address": [
+      "MIT OR Apache-2.0"
+    ],
+    "byte-slice-cast": [
+      "MIT"
+    ],
+    "bytecheck": [
+      "MIT"
+    ],
+    "bytecheck_derive": [
+      "MIT"
+    ],
+    "bytemuck": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "bytemuck_derive": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "byteorder": [
+      "Unlicense OR MIT"
+    ],
+    "byteorder-lite": [
+      "Unlicense OR MIT"
+    ],
+    "bytes": [
+      "MIT"
+    ],
+    "bzip2-rs": [
+      "MIT/Apache-2.0"
+    ],
+    "cab": [
+      "MIT"
+    ],
+    "cast": [
+      "MIT OR Apache-2.0"
+    ],
+    "cbc": [
+      "MIT OR Apache-2.0"
+    ],
+    "cc": [
+      "MIT OR Apache-2.0"
+    ],
+    "ccm": [
+      "Apache-2.0 OR MIT"
+    ],
+    "cfg-if": [
+      "MIT OR Apache-2.0"
+    ],
+    "cfg_aliases": [
+      "MIT"
+    ],
+    "chacha20": [
+      "MIT OR Apache-2.0"
+    ],
+    "chrono": [
+      "MIT OR Apache-2.0"
+    ],
+    "ciborium": [
+      "Apache-2.0"
+    ],
+    "ciborium-io": [
+      "Apache-2.0"
+    ],
+    "ciborium-ll": [
+      "Apache-2.0"
+    ],
+    "cipher": [
+      "MIT OR Apache-2.0"
+    ],
+    "clap": [
+      "MIT OR Apache-2.0"
+    ],
+    "clap_builder": [
+      "MIT OR Apache-2.0"
+    ],
+    "clap_lex": [
+      "MIT OR Apache-2.0"
+    ],
+    "clru": [
+      "MIT"
+    ],
+    "cmov": [
+      "Apache-2.0 OR MIT"
+    ],
+    "cobs": [
+      "MIT OR Apache-2.0"
+    ],
+    "codespan-reporting": [
+      "Apache-2.0"
+    ],
+    "color_quant": [
+      "MIT"
+    ],
+    "combine": [
+      "MIT"
+    ],
+    "concurrent-queue": [
+      "Apache-2.0 OR MIT"
+    ],
+    "console_error_panic_hook": [
+      "Apache-2.0/MIT"
+    ],
+    "const-oid": [
+      "Apache-2.0 OR MIT"
+    ],
+    "const-random": [
+      "MIT OR Apache-2.0"
+    ],
+    "const-random-macro": [
+      "MIT OR Apache-2.0"
+    ],
+    "convert_case": [
+      "MIT"
+    ],
+    "core-foundation": [
+      "MIT OR Apache-2.0"
+    ],
+    "core-foundation-sys": [
+      "MIT OR Apache-2.0"
+    ],
+    "core_detect": [
+      "MIT/Apache-2.0"
+    ],
+    "cpubits": [
+      "MIT OR Apache-2.0"
+    ],
+    "cpufeatures": [
+      "MIT OR Apache-2.0"
+    ],
+    "cranelift-assembler-x64": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-assembler-x64-meta": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-bforest": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-bitset": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-codegen": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-codegen-meta": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-codegen-shared": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-control": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-entity": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-frontend": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-isle": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-native": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "cranelift-srcgen": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "crc": [
+      "MIT OR Apache-2.0"
+    ],
+    "crc-catalog": [
+      "MIT OR Apache-2.0"
+    ],
+    "crc32c": [
+      "MIT OR Apache-2.0"
+    ],
+    "crc32fast": [
+      "MIT OR Apache-2.0"
+    ],
+    "criterion": [
+      "Apache-2.0 OR MIT"
+    ],
+    "criterion-plot": [
+      "Apache-2.0 OR MIT"
+    ],
+    "crossbeam-channel": [
+      "MIT OR Apache-2.0"
+    ],
+    "crossbeam-deque": [
+      "MIT OR Apache-2.0"
+    ],
+    "crossbeam-epoch": [
+      "MIT OR Apache-2.0"
+    ],
+    "crossbeam-utils": [
+      "MIT OR Apache-2.0"
+    ],
+    "crunchy": [
+      "MIT"
+    ],
+    "crypto-bigint": [
+      "Apache-2.0 OR MIT"
+    ],
+    "crypto-common": [
+      "MIT OR Apache-2.0"
+    ],
+    "cssparser": [
+      "MPL-2.0"
+    ],
+    "cssparser-macros": [
+      "MPL-2.0"
+    ],
+    "ctr": [
+      "MIT OR Apache-2.0"
+    ],
+    "ctutils": [
+      "Apache-2.0 OR MIT"
+    ],
+    "cty": [
+      "MIT OR Apache-2.0"
+    ],
+    "curve25519-dalek": [
+      "BSD-3-Clause"
+    ],
+    "curve25519-dalek-derive": [
+      "MIT/Apache-2.0"
+    ],
+    "darling": [
+      "MIT"
+    ],
+    "darling_core": [
+      "MIT"
+    ],
+    "darling_macro": [
+      "MIT"
+    ],
+    "dashmap": [
+      "MIT"
+    ],
+    "data-encoding": [
+      "MIT"
+    ],
+    "defmt": [
+      "MIT OR Apache-2.0"
+    ],
+    "defmt-macros": [
+      "MIT OR Apache-2.0"
+    ],
+    "defmt-parser": [
+      "MIT OR Apache-2.0"
+    ],
+    "der": [
+      "Apache-2.0 OR MIT"
+    ],
+    "der-parser": [
+      "MIT OR Apache-2.0",
+      "MIT/Apache-2.0"
+    ],
+    "deranged": [
+      "MIT OR Apache-2.0"
+    ],
+    "derive_more": [
+      "MIT"
+    ],
+    "derive_more-impl": [
+      "MIT"
+    ],
+    "digest": [
+      "MIT OR Apache-2.0"
+    ],
+    "dispatch2": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "displaydoc": [
+      "MIT OR Apache-2.0"
+    ],
+    "dlib": [
+      "MIT"
+    ],
+    "downcast-rs": [
+      "MIT/Apache-2.0"
+    ],
+    "draco-core": [
+      "Apache-2.0"
+    ],
+    "dtoa": [
+      "MIT OR Apache-2.0"
+    ],
+    "dtoa-short": [
+      "MPL-2.0"
+    ],
+    "dugong": [
+      "MIT OR Apache-2.0"
+    ],
+    "dugong-graphlib": [
+      "MIT OR Apache-2.0"
+    ],
+    "dunce": [
+      "CC0-1.0 OR MIT-0 OR Apache-2.0"
+    ],
+    "dyn-clone": [
+      "MIT OR Apache-2.0"
+    ],
+    "ecdsa": [
+      "Apache-2.0 OR MIT"
+    ],
+    "ed25519": [
+      "Apache-2.0 OR MIT"
+    ],
+    "ed25519-dalek": [
+      "BSD-3-Clause"
+    ],
+    "ed448": [
+      "Apache-2.0 OR MIT"
+    ],
+    "ed448-goldilocks": [
+      "Apache-2.0 OR MIT"
+    ],
+    "either": [
+      "MIT OR Apache-2.0"
+    ],
+    "elliptic-curve": [
+      "Apache-2.0 OR MIT"
+    ],
+    "embed-resource": [
+      "MIT"
+    ],
+    "embedded-io": [
+      "MIT OR Apache-2.0"
+    ],
+    "encoding_rs": [
+      "(Apache-2.0 OR MIT) AND BSD-3-Clause"
+    ],
+    "endi": [
+      "MIT"
+    ],
+    "enum-assoc": [
+      "MIT OR Apache-2.0"
+    ],
+    "equivalent": [
+      "Apache-2.0 OR MIT"
+    ],
+    "erased-serde": [
+      "MIT OR Apache-2.0"
+    ],
+    "errno": [
+      "MIT OR Apache-2.0"
+    ],
+    "etude": [
+      "MIT"
+    ],
+    "euclid": [
+      "MIT OR Apache-2.0"
+    ],
+    "event-listener": [
+      "Apache-2.0 OR MIT"
+    ],
+    "event-listener-strategy": [
+      "Apache-2.0 OR MIT"
+    ],
+    "extended": [
+      "MIT"
+    ],
+    "fallible-iterator": [
+      "MIT/Apache-2.0"
+    ],
+    "fallible-streaming-iterator": [
+      "MIT/Apache-2.0"
+    ],
+    "fancy-regex": [
+      "MIT"
+    ],
+    "faster-hex": [
+      "MIT"
+    ],
+    "fastrand": [
+      "Apache-2.0 OR MIT"
+    ],
+    "fdeflate": [
+      "MIT OR Apache-2.0"
+    ],
+    "ff": [
+      "MIT/Apache-2.0"
+    ],
+    "fiat-crypto": [
+      "MIT OR Apache-2.0 OR BSD-1-Clause"
+    ],
+    "filetime": [
+      "MIT/Apache-2.0"
+    ],
+    "find-msvc-tools": [
+      "MIT OR Apache-2.0"
+    ],
+    "fixedbitset": [
+      "MIT OR Apache-2.0"
+    ],
+    "flatbuffers": [
+      "Apache-2.0"
+    ],
+    "flate2": [
+      "MIT OR Apache-2.0"
+    ],
+    "flume": [
+      "Apache-2.0/MIT"
+    ],
+    "fnv": [
+      "Apache-2.0 / MIT"
+    ],
+    "foldhash": [
+      "Zlib"
+    ],
+    "font-types": [
+      "MIT OR Apache-2.0"
+    ],
+    "fontconfig-parser": [
+      "MIT"
+    ],
+    "fontdb": [
+      "MIT"
+    ],
+    "form_urlencoded": [
+      "MIT OR Apache-2.0"
+    ],
+    "futures": [
+      "MIT OR Apache-2.0"
+    ],
+    "futures-channel": [
+      "MIT OR Apache-2.0"
+    ],
+    "futures-core": [
+      "MIT OR Apache-2.0"
+    ],
+    "futures-executor": [
+      "MIT OR Apache-2.0"
+    ],
+    "futures-io": [
+      "MIT OR Apache-2.0"
+    ],
+    "futures-macro": [
+      "MIT OR Apache-2.0"
+    ],
+    "futures-sink": [
+      "MIT OR Apache-2.0"
+    ],
+    "futures-task": [
+      "MIT OR Apache-2.0"
+    ],
+    "futures-util": [
+      "MIT OR Apache-2.0"
+    ],
+    "g2gen": [
+      "MIT/Apache-2.0"
+    ],
+    "g2p": [
+      "MIT/Apache-2.0"
+    ],
+    "g2poly": [
+      "MIT/Apache-2.0"
+    ],
+    "generic-array": [
+      "MIT"
+    ],
+    "gethostname": [
+      "Apache-2.0"
+    ],
+    "getrandom": [
+      "MIT OR Apache-2.0"
+    ],
+    "ghash": [
+      "Apache-2.0 OR MIT"
+    ],
+    "gif": [
+      "MIT OR Apache-2.0"
+    ],
+    "gimli": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-actor": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-attributes": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-bitmap": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-chunk": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-command": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-commitgraph": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-config": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-config-value": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-date": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-diff": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-dir": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-discover": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-error": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-filter": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-fs": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-glob": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-hash": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-hashtable": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-ignore": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-imara-diff": [
+      "Apache-2.0"
+    ],
+    "gix-index": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-lock": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-macros": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-merge": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-note": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-object": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-odb": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-pack": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-packetline": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-parallel": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-path": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-pathspec": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-protocol": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-quote": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-ref": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-refspec": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-revision": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-revwalk": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-sec": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-shallow": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-status": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-submodule": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-tempfile": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-trace": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-transport": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-traverse": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-url": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-utils": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-validate": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-worktree": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-worktree-stream": [
+      "MIT OR Apache-2.0"
+    ],
+    "gix-zlib": [
+      "MIT OR Apache-2.0"
+    ],
+    "glam": [
+      "MIT OR Apache-2.0"
+    ],
+    "glow": [
+      "MIT OR Apache-2.0 OR Zlib"
+    ],
+    "granit-parser": [
+      "MIT OR Apache-2.0"
+    ],
+    "group": [
+      "MIT/Apache-2.0"
+    ],
+    "half": [
+      "MIT OR Apache-2.0"
+    ],
+    "harfrust": [
+      "MIT"
+    ],
+    "hash2curve": [
+      "Apache-2.0 OR MIT"
+    ],
+    "hash32": [
+      "MIT OR Apache-2.0"
+    ],
+    "hashbrown": [
+      "MIT OR Apache-2.0"
+    ],
+    "hashlink": [
+      "MIT OR Apache-2.0"
+    ],
+    "hayro-jpeg2000": [
+      "Apache-2.0 OR MIT"
+    ],
+    "heapless": [
+      "MIT OR Apache-2.0"
+    ],
+    "heck": [
+      "MIT OR Apache-2.0"
+    ],
+    "hex": [
+      "MIT OR Apache-2.0"
+    ],
+    "hmac": [
+      "MIT OR Apache-2.0"
+    ],
+    "htmlize": [
+      "MIT OR Apache-2.0"
+    ],
+    "http": [
+      "MIT OR Apache-2.0"
+    ],
+    "httparse": [
+      "MIT OR Apache-2.0"
+    ],
+    "hybrid-array": [
+      "MIT OR Apache-2.0"
+    ],
+    "iana-time-zone": [
+      "MIT OR Apache-2.0"
+    ],
+    "iana-time-zone-haiku": [
+      "MIT OR Apache-2.0"
+    ],
+    "icu_collections": [
+      "Unicode-3.0"
+    ],
+    "icu_locale_core": [
+      "Unicode-3.0"
+    ],
+    "icu_normalizer": [
+      "Unicode-3.0"
+    ],
+    "icu_normalizer_data": [
+      "Unicode-3.0"
+    ],
+    "icu_properties": [
+      "Unicode-3.0"
+    ],
+    "icu_properties_data": [
+      "Unicode-3.0"
+    ],
+    "icu_provider": [
+      "Unicode-3.0"
+    ],
+    "ident_case": [
+      "MIT/Apache-2.0"
+    ],
+    "identity-hash": [
+      "Apache-2.0 OR MIT"
+    ],
+    "idna": [
+      "MIT OR Apache-2.0"
+    ],
+    "idna_adapter": [
+      "Apache-2.0 OR MIT"
+    ],
+    "image": [
+      "MIT OR Apache-2.0"
+    ],
+    "image-webp": [
+      "MIT OR Apache-2.0"
+    ],
+    "indexmap": [
+      "Apache-2.0 OR MIT"
+    ],
+    "inout": [
+      "MIT OR Apache-2.0"
+    ],
+    "itertools": [
+      "MIT OR Apache-2.0"
+    ],
+    "itoa": [
+      "MIT OR Apache-2.0"
+    ],
+    "jiff": [
+      "Unlicense OR MIT"
+    ],
+    "jiff-core": [
+      "Unlicense OR MIT"
+    ],
+    "jiff-static": [
+      "Unlicense OR MIT"
+    ],
+    "jiff-tzdb": [
+      "Unlicense OR MIT"
+    ],
+    "jiff-tzdb-platform": [
+      "Unlicense OR MIT"
+    ],
+    "jni": [
+      "MIT OR Apache-2.0"
+    ],
+    "jni-macros": [
+      "MIT OR Apache-2.0"
+    ],
+    "jni-sys": [
+      "MIT OR Apache-2.0"
+    ],
+    "jni-sys-macros": [
+      "MIT OR Apache-2.0"
+    ],
+    "jobserver": [
+      "MIT OR Apache-2.0"
+    ],
+    "js-sys": [
+      "MIT OR Apache-2.0"
+    ],
+    "json5": [
+      "MIT"
+    ],
+    "jxl-bitstream": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-coding": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-color": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-frame": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-grid": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-image": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-jbr": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-modular": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-oxide": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-oxide-common": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-render": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-threadpool": [
+      "MIT OR Apache-2.0"
+    ],
+    "jxl-vardct": [
+      "MIT OR Apache-2.0"
+    ],
+    "keccak": [
+      "Apache-2.0 OR MIT"
+    ],
+    "khronos-egl": [
+      "MIT/Apache-2.0"
+    ],
+    "kurbo": [
+      "Apache-2.0 OR MIT"
+    ],
+    "lalrpop-util": [
+      "Apache-2.0 OR MIT"
+    ],
+    "lazy_static": [
+      "MIT OR Apache-2.0"
+    ],
+    "leb128fmt": [
+      "MIT OR Apache-2.0"
+    ],
+    "libc": [
+      "MIT OR Apache-2.0"
+    ],
+    "libfreeform": [
+      "MIT OR Apache-2.0"
+    ],
+    "libloading": [
+      "ISC"
+    ],
+    "libm": [
+      "MIT"
+    ],
+    "libmimalloc-sys": [
+      "MIT"
+    ],
+    "libsqlite3-sys": [
+      "MIT"
+    ],
+    "linked-hash-map": [
+      "MIT/Apache-2.0"
+    ],
+    "linux-raw-sys": [
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    ],
+    "litemap": [
+      "Unicode-3.0"
+    ],
+    "lock_api": [
+      "MIT OR Apache-2.0"
+    ],
+    "log": [
+      "MIT OR Apache-2.0"
+    ],
+    "logos": [
+      "MIT OR Apache-2.0"
+    ],
+    "logos-codegen": [
+      "MIT OR Apache-2.0"
+    ],
+    "logos-derive": [
+      "MIT OR Apache-2.0"
+    ],
+    "lol_html": [
+      "BSD-3-Clause"
+    ],
+    "lru": [
+      "MIT"
+    ],
+    "lru-slab": [
+      "MIT OR Apache-2.0 OR Zlib"
+    ],
+    "luau0-src": [
+      "MIT"
+    ],
+    "lz4_flex": [
+      "MIT"
+    ],
+    "lzma-rust2": [
+      "Apache-2.0"
+    ],
+    "lzxd": [
+      "MIT OR Apache-2.0"
+    ],
+    "mach2": [
+      "BSD-2-Clause OR MIT OR Apache-2.0"
+    ],
+    "md-5": [
+      "MIT OR Apache-2.0"
+    ],
+    "memchr": [
+      "Unlicense OR MIT"
+    ],
+    "memfd": [
+      "MIT OR Apache-2.0"
+    ],
+    "memmap2": [
+      "MIT OR Apache-2.0"
+    ],
+    "memoffset": [
+      "MIT"
+    ],
+    "merman": [
+      "MIT OR Apache-2.0"
+    ],
+    "merman-analysis": [
+      "MIT OR Apache-2.0"
+    ],
+    "merman-ascii": [
+      "MIT OR Apache-2.0"
+    ],
+    "merman-core": [
+      "MIT OR Apache-2.0"
+    ],
+    "merman-editor-core": [
+      "MIT OR Apache-2.0"
+    ],
+    "merman-render": [
+      "MIT OR Apache-2.0"
+    ],
+    "merman-unicode-linebreak": [
+      "Apache-2.0"
+    ],
+    "miette": [
+      "Apache-2.0"
+    ],
+    "miette-derive": [
+      "Apache-2.0"
+    ],
+    "mimalloc": [
+      "MIT"
+    ],
+    "mime": [
+      "MIT OR Apache-2.0"
+    ],
+    "minicov": [
+      "Apache-2.0/MIT"
+    ],
+    "minimal-lexical": [
+      "MIT/Apache-2.0"
+    ],
+    "miniz_oxide": [
+      "MIT OR Zlib OR Apache-2.0"
+    ],
+    "mio": [
+      "MIT"
+    ],
+    "ml-dsa": [
+      "Apache-2.0 OR MIT"
+    ],
+    "mlua": [
+      "MIT"
+    ],
+    "mlua-sys": [
+      "MIT"
+    ],
+    "module-lattice": [
+      "Apache-2.0 OR MIT"
+    ],
+    "moxcms": [
+      "BSD-3-Clause OR Apache-2.0"
+    ],
+    "multimap": [
+      "MIT OR Apache-2.0"
+    ],
+    "multiversion_no_op": [
+      "Apache-2.0 OR MIT"
+    ],
+    "munge": [
+      "MIT"
+    ],
+    "munge_macro": [
+      "MIT"
+    ],
+    "naga": [
+      "MIT OR Apache-2.0"
+    ],
+    "naga-types": [
+      "MIT OR Apache-2.0"
+    ],
+    "nasm-rs": [
+      "MIT OR Apache-2.0"
+    ],
+    "ndk": [
+      "MIT OR Apache-2.0"
+    ],
+    "ndk-context": [
+      "MIT OR Apache-2.0"
+    ],
+    "ndk-sys": [
+      "MIT OR Apache-2.0"
+    ],
+    "new_debug_unreachable": [
+      "MIT"
+    ],
+    "nix": [
+      "MIT"
+    ],
+    "nohash-hasher": [
+      "Apache-2.0 OR MIT"
+    ],
+    "nom": [
+      "MIT"
+    ],
+    "nonempty": [
+      "MIT"
+    ],
+    "noq": [
+      "MIT OR Apache-2.0"
+    ],
+    "noq-proto": [
+      "MIT OR Apache-2.0"
+    ],
+    "noq-udp": [
+      "MIT OR Apache-2.0"
+    ],
+    "ntapi": [
+      "Apache-2.0 OR MIT"
+    ],
+    "nu-ansi-term": [
+      "MIT"
+    ],
+    "num-bigint": [
+      "MIT OR Apache-2.0"
+    ],
+    "num-bigint-dig": [
+      "MIT/Apache-2.0"
+    ],
+    "num-complex": [
+      "MIT OR Apache-2.0"
+    ],
+    "num-conv": [
+      "MIT OR Apache-2.0"
+    ],
+    "num-derive": [
+      "MIT OR Apache-2.0"
+    ],
+    "num-integer": [
+      "MIT OR Apache-2.0"
+    ],
+    "num-iter": [
+      "MIT OR Apache-2.0"
+    ],
+    "num-rational": [
+      "MIT OR Apache-2.0"
+    ],
+    "num-traits": [
+      "MIT OR Apache-2.0"
+    ],
+    "num_enum": [
+      "BSD-3-Clause OR MIT OR Apache-2.0"
+    ],
+    "num_enum_derive": [
+      "BSD-3-Clause OR MIT OR Apache-2.0"
+    ],
+    "objc2": [
+      "MIT"
+    ],
+    "objc2-app-kit": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-av-foundation": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-cf-network": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-cloud-kit": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-audio": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-audio-types": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-data": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-foundation": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-graphics": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-image": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-location": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-media": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-text": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-core-video": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-encode": [
+      "MIT"
+    ],
+    "objc2-foundation": [
+      "MIT"
+    ],
+    "objc2-image-io": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-io-kit": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-io-surface": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-javascript-core": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-metal": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-quartz-core": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-screen-capture-kit": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-security": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-service-management": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-system-configuration": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-uniform-type-identifiers": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-user-notifications": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "objc2-web-kit": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "object": [
+      "Apache-2.0 OR MIT"
+    ],
+    "oid-registry": [
+      "MIT OR Apache-2.0"
+    ],
+    "omp-voice": [
+      "MIT"
+    ],
+    "once_cell": [
+      "MIT OR Apache-2.0"
+    ],
+    "onig": [
+      "MIT"
+    ],
+    "onig_sys": [
+      "MIT"
+    ],
+    "oorandom": [
+      "MIT"
+    ],
+    "opaque-debug": [
+      "MIT OR Apache-2.0"
+    ],
+    "openssl-probe": [
+      "MIT OR Apache-2.0"
+    ],
+    "ordered-float": [
+      "MIT"
+    ],
+    "ordered-stream": [
+      "MIT OR Apache-2.0"
+    ],
+    "outref": [
+      "MIT"
+    ],
+    "p256": [
+      "Apache-2.0 OR MIT"
+    ],
+    "p384": [
+      "Apache-2.0 OR MIT"
+    ],
+    "p521": [
+      "Apache-2.0 OR MIT"
+    ],
+    "page_size": [
+      "MIT/Apache-2.0"
+    ],
+    "palette": [
+      "MIT OR Apache-2.0"
+    ],
+    "palette_derive": [
+      "MIT OR Apache-2.0"
+    ],
+    "palette_math": [
+      "MIT OR Apache-2.0"
+    ],
+    "parking": [
+      "Apache-2.0 OR MIT"
+    ],
+    "parking_lot": [
+      "MIT OR Apache-2.0"
+    ],
+    "parking_lot_core": [
+      "MIT OR Apache-2.0"
+    ],
+    "parquet": [
+      "Apache-2.0"
+    ],
+    "paste": [
+      "MIT OR Apache-2.0"
+    ],
+    "pastey": [
+      "MIT OR Apache-2.0"
+    ],
+    "pem": [
+      "MIT"
+    ],
+    "percent-encoding": [
+      "MIT OR Apache-2.0"
+    ],
+    "petgraph": [
+      "MIT OR Apache-2.0"
+    ],
+    "phf": [
+      "MIT"
+    ],
+    "phf_codegen": [
+      "MIT"
+    ],
+    "phf_generator": [
+      "MIT"
+    ],
+    "phf_macros": [
+      "MIT"
+    ],
+    "phf_shared": [
+      "MIT"
+    ],
+    "pin-project-lite": [
+      "Apache-2.0 OR MIT"
+    ],
+    "pkcs1": [
+      "Apache-2.0 OR MIT"
+    ],
+    "pkcs8": [
+      "Apache-2.0 OR MIT"
+    ],
+    "pkg-config": [
+      "MIT OR Apache-2.0"
+    ],
+    "plist": [
+      "MIT"
+    ],
+    "png": [
+      "MIT OR Apache-2.0"
+    ],
+    "pollster": [
+      "Apache-2.0/MIT"
+    ],
+    "polycool": [
+      "MIT OR Apache-2.0"
+    ],
+    "polyval": [
+      "Apache-2.0 OR MIT"
+    ],
+    "portable-atomic": [
+      "Apache-2.0 OR MIT"
+    ],
+    "portable-atomic-util": [
+      "Apache-2.0 OR MIT"
+    ],
+    "postcard": [
+      "MIT OR Apache-2.0"
+    ],
+    "postcard-derive": [
+      "MIT OR Apache-2.0"
+    ],
+    "potential_utf": [
+      "Unicode-3.0"
+    ],
+    "powerfmt": [
+      "MIT OR Apache-2.0"
+    ],
+    "ppmd-rust": [
+      "CC0-1.0 OR MIT-0"
+    ],
+    "ppv-lite86": [
+      "MIT OR Apache-2.0"
+    ],
+    "precomputed-hash": [
+      "MIT"
+    ],
+    "prettyplease": [
+      "MIT OR Apache-2.0"
+    ],
+    "primal-check": [
+      "MIT OR Apache-2.0"
+    ],
+    "primefield": [
+      "Apache-2.0 OR MIT"
+    ],
+    "primeorder": [
+      "Apache-2.0 OR MIT"
+    ],
+    "proc-macro-crate": [
+      "MIT OR Apache-2.0"
+    ],
+    "proc-macro2": [
+      "MIT OR Apache-2.0"
+    ],
+    "prodash": [
+      "MIT"
+    ],
+    "prost": [
+      "Apache-2.0"
+    ],
+    "prost-build": [
+      "Apache-2.0"
+    ],
+    "prost-derive": [
+      "Apache-2.0"
+    ],
+    "prost-reflect": [
+      "MIT OR Apache-2.0"
+    ],
+    "prost-types": [
+      "Apache-2.0"
+    ],
+    "protox": [
+      "MIT OR Apache-2.0"
+    ],
+    "protox-parse": [
+      "MIT OR Apache-2.0"
+    ],
+    "ptr_meta": [
+      "MIT"
+    ],
+    "ptr_meta_derive": [
+      "MIT"
+    ],
+    "pulldown-cmark": [
+      "MIT"
+    ],
+    "pulley-interpreter": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "pulley-macros": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "pxfm": [
+      "BSD-3-Clause OR Apache-2.0"
+    ],
+    "qrcodegen": [
+      "MIT"
+    ],
+    "quick-error": [
+      "MIT/Apache-2.0"
+    ],
+    "quick-xml": [
+      "MIT"
+    ],
+    "quinn-udp": [
+      "MIT OR Apache-2.0"
+    ],
+    "quote": [
+      "MIT OR Apache-2.0"
+    ],
+    "r-efi": [
+      "MIT OR Apache-2.0 OR LGPL-2.1-or-later"
+    ],
+    "rancor": [
+      "MIT"
+    ],
+    "rand": [
+      "MIT OR Apache-2.0"
+    ],
+    "rand_chacha": [
+      "MIT OR Apache-2.0"
+    ],
+    "rand_core": [
+      "MIT OR Apache-2.0"
+    ],
+    "rand_pcg": [
+      "MIT OR Apache-2.0"
+    ],
+    "raw-cpuid": [
+      "MIT"
+    ],
+    "rayon": [
+      "MIT OR Apache-2.0"
+    ],
+    "rayon-core": [
+      "MIT OR Apache-2.0"
+    ],
+    "rcgen": [
+      "MIT OR Apache-2.0"
+    ],
+    "read-fonts": [
+      "MIT OR Apache-2.0"
+    ],
+    "redox_syscall": [
+      "MIT"
+    ],
+    "ref-cast": [
+      "MIT OR Apache-2.0"
+    ],
+    "ref-cast-impl": [
+      "MIT OR Apache-2.0"
+    ],
+    "regalloc2": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "regex": [
+      "MIT OR Apache-2.0"
+    ],
+    "regex-automata": [
+      "MIT OR Apache-2.0"
+    ],
+    "regex-lite": [
+      "MIT OR Apache-2.0"
+    ],
+    "regex-syntax": [
+      "MIT OR Apache-2.0"
+    ],
+    "rend": [
+      "MIT"
+    ],
+    "rfc6979": [
+      "Apache-2.0 OR MIT"
+    ],
+    "ring": [
+      "Apache-2.0 AND ISC"
+    ],
+    "rkyv": [
+      "MIT"
+    ],
+    "rkyv_derive": [
+      "MIT"
+    ],
+    "roughr-merman": [
+      "MIT"
+    ],
+    "roxmltree": [
+      "MIT OR Apache-2.0"
+    ],
+    "rqrr": [
+      "(MIT OR Apache-2.0) AND ISC"
+    ],
+    "rsa": [
+      "MIT OR Apache-2.0"
+    ],
+    "rtc": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-crypto": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-datachannel": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-dtls": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-ice": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-interceptor": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-mdns": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-media": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-rtcp": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-rtp": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-sctp": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-sdp": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-shared": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-srtp": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-stun": [
+      "MIT/Apache-2.0"
+    ],
+    "rtc-turn": [
+      "MIT/Apache-2.0"
+    ],
+    "rusqlite": [
+      "MIT"
+    ],
+    "rustc-demangle": [
+      "MIT/Apache-2.0"
+    ],
+    "rustc-hash": [
+      "Apache-2.0 OR MIT",
+      "Apache-2.0/MIT"
+    ],
+    "rustc_version": [
+      "MIT OR Apache-2.0"
+    ],
+    "rustfft": [
+      "MIT OR Apache-2.0"
+    ],
+    "rusticata-macros": [
+      "MIT/Apache-2.0"
+    ],
+    "rustix": [
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    ],
+    "rustls": [
+      "Apache-2.0 OR ISC OR MIT"
+    ],
+    "rustls-native-certs": [
+      "Apache-2.0 OR ISC OR MIT"
+    ],
+    "rustls-pki-types": [
+      "MIT OR Apache-2.0"
+    ],
+    "rustls-platform-verifier": [
+      "MIT OR Apache-2.0"
+    ],
+    "rustls-platform-verifier-android": [
+      "MIT OR Apache-2.0"
+    ],
+    "rustls-webpki": [
+      "ISC"
+    ],
+    "rustversion": [
+      "MIT OR Apache-2.0"
+    ],
+    "ruzstd": [
+      "MIT"
+    ],
+    "ryu-js": [
+      "Apache-2.0 OR BSL-1.0"
+    ],
+    "same-file": [
+      "Unlicense/MIT"
+    ],
+    "sansio": [
+      "MIT/Apache-2.0"
+    ],
+    "schannel": [
+      "MIT"
+    ],
+    "schemars": [
+      "MIT"
+    ],
+    "scoped-tls": [
+      "MIT/Apache-2.0"
+    ],
+    "scopeguard": [
+      "MIT OR Apache-2.0"
+    ],
+    "sec1": [
+      "Apache-2.0 OR MIT"
+    ],
+    "security-framework": [
+      "MIT OR Apache-2.0"
+    ],
+    "security-framework-sys": [
+      "MIT OR Apache-2.0"
+    ],
+    "selectors": [
+      "MPL-2.0"
+    ],
+    "semver": [
+      "MIT OR Apache-2.0"
+    ],
+    "seq-macro": [
+      "MIT OR Apache-2.0"
+    ],
+    "serde": [
+      "MIT OR Apache-2.0"
+    ],
+    "serde-saphyr": [
+      "MIT OR Apache-2.0"
+    ],
+    "serde-value": [
+      "MIT"
+    ],
+    "serde_core": [
+      "MIT OR Apache-2.0"
+    ],
+    "serde_derive": [
+      "MIT OR Apache-2.0"
+    ],
+    "serde_json": [
+      "MIT OR Apache-2.0"
+    ],
+    "serde_repr": [
+      "MIT OR Apache-2.0"
+    ],
+    "serde_spanned": [
+      "MIT OR Apache-2.0"
+    ],
+    "serde_with": [
+      "MIT OR Apache-2.0"
+    ],
+    "serde_with_macros": [
+      "MIT OR Apache-2.0"
+    ],
+    "serdect": [
+      "Apache-2.0 OR MIT"
+    ],
+    "servo_arc": [
+      "MIT OR Apache-2.0"
+    ],
+    "sevenz-rust2": [
+      "Apache-2.0"
+    ],
+    "sha1": [
+      "MIT OR Apache-2.0"
+    ],
+    "sha1dc": [
+      "MIT OR Apache-2.0"
+    ],
+    "sha2": [
+      "MIT OR Apache-2.0"
+    ],
+    "shake": [
+      "MIT OR Apache-2.0"
+    ],
+    "sharded-slab": [
+      "MIT"
+    ],
+    "shlex": [
+      "MIT OR Apache-2.0"
+    ],
+    "signal-hook-registry": [
+      "MIT OR Apache-2.0"
+    ],
+    "signature": [
+      "Apache-2.0 OR MIT"
+    ],
+    "simd-adler32": [
+      "MIT"
+    ],
+    "simd_cesu8": [
+      "Apache-2.0 OR MIT"
+    ],
+    "simdutf8": [
+      "MIT OR Apache-2.0"
+    ],
+    "siphasher": [
+      "MIT OR Apache-2.0"
+    ],
+    "skrifa": [
+      "MIT OR Apache-2.0"
+    ],
+    "slab": [
+      "MIT"
+    ],
+    "slotmap": [
+      "Zlib"
+    ],
+    "smallvec": [
+      "MIT OR Apache-2.0"
+    ],
+    "snap": [
+      "BSD-3-Clause"
+    ],
+    "socket2": [
+      "MIT OR Apache-2.0"
+    ],
+    "sonora": [
+      "BSD-3-Clause"
+    ],
+    "sonora-aec3": [
+      "BSD-3-Clause"
+    ],
+    "sonora-agc2": [
+      "BSD-3-Clause"
+    ],
+    "sonora-common-audio": [
+      "BSD-3-Clause"
+    ],
+    "sonora-fft": [
+      "BSD-3-Clause"
+    ],
+    "sonora-ns": [
+      "BSD-3-Clause"
+    ],
+    "sonora-simd": [
+      "BSD-3-Clause"
+    ],
+    "sorted-index-buffer": [
+      "MIT OR Apache-2.0"
+    ],
+    "spin": [
+      "MIT"
+    ],
+    "spirv": [
+      "Apache-2.0"
+    ],
+    "spki": [
+      "Apache-2.0 OR MIT"
+    ],
+    "sponge-cursor": [
+      "MIT OR Apache-2.0"
+    ],
+    "sqzer-rav1d": [
+      "BSD-2-Clause"
+    ],
+    "stable_deref_trait": [
+      "MIT OR Apache-2.0"
+    ],
+    "static_assertions": [
+      "MIT OR Apache-2.0"
+    ],
+    "streaming-iterator": [
+      "MIT OR Apache-2.0"
+    ],
+    "strength_reduce": [
+      "MIT OR Apache-2.0"
+    ],
+    "strict-num": [
+      "MIT"
+    ],
+    "strsim": [
+      "MIT"
+    ],
+    "strum": [
+      "MIT"
+    ],
+    "strum_macros": [
+      "MIT"
+    ],
+    "substring": [
+      "MIT OR Apache-2.0"
+    ],
+    "subtle": [
+      "BSD-3-Clause"
+    ],
+    "svgtypes": [
+      "Apache-2.0 OR MIT"
+    ],
+    "symphonia": [
+      "MPL-2.0"
+    ],
+    "symphonia-bundle-flac": [
+      "MPL-2.0"
+    ],
+    "symphonia-bundle-mp3": [
+      "MPL-2.0"
+    ],
+    "symphonia-codec-aac": [
+      "MPL-2.0"
+    ],
+    "symphonia-codec-adpcm": [
+      "MPL-2.0"
+    ],
+    "symphonia-codec-alac": [
+      "MPL-2.0"
+    ],
+    "symphonia-codec-pcm": [
+      "MPL-2.0"
+    ],
+    "symphonia-codec-vorbis": [
+      "MPL-2.0"
+    ],
+    "symphonia-common": [
+      "MPL-2.0"
+    ],
+    "symphonia-core": [
+      "MPL-2.0"
+    ],
+    "symphonia-format-caf": [
+      "MPL-2.0"
+    ],
+    "symphonia-format-isomp4": [
+      "MPL-2.0"
+    ],
+    "symphonia-format-mkv": [
+      "MPL-2.0"
+    ],
+    "symphonia-format-ogg": [
+      "MPL-2.0"
+    ],
+    "symphonia-format-riff": [
+      "MPL-2.0"
+    ],
+    "symphonia-metadata": [
+      "MPL-2.0"
+    ],
+    "syn": [
+      "MIT OR Apache-2.0"
+    ],
+    "synstructure": [
+      "MIT"
+    ],
+    "syntect": [
+      "MIT"
+    ],
+    "sysinfo": [
+      "MIT"
+    ],
+    "tar": [
+      "MIT OR Apache-2.0"
+    ],
+    "target-lexicon": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "tempfile": [
+      "MIT OR Apache-2.0"
+    ],
+    "termcolor": [
+      "Unlicense OR MIT"
+    ],
+    "thiserror": [
+      "MIT OR Apache-2.0"
+    ],
+    "thiserror-impl": [
+      "MIT OR Apache-2.0"
+    ],
+    "thread_local": [
+      "MIT OR Apache-2.0"
+    ],
+    "time": [
+      "MIT OR Apache-2.0"
+    ],
+    "time-core": [
+      "MIT OR Apache-2.0"
+    ],
+    "time-macros": [
+      "MIT OR Apache-2.0"
+    ],
+    "tiny-keccak": [
+      "MIT"
+    ],
+    "tiny-skia": [
+      "BSD-3-Clause"
+    ],
+    "tiny-skia-path": [
+      "BSD-3-Clause"
+    ],
+    "tinystr": [
+      "Unicode-3.0"
+    ],
+    "tinytemplate": [
+      "Apache-2.0 OR MIT"
+    ],
+    "tinyvec": [
+      "Zlib OR Apache-2.0 OR MIT"
+    ],
+    "to_method": [
+      "MIT"
+    ],
+    "tokio": [
+      "MIT"
+    ],
+    "tokio-macros": [
+      "MIT"
+    ],
+    "tokio-rustls": [
+      "MIT OR Apache-2.0"
+    ],
+    "tokio-stream": [
+      "MIT"
+    ],
+    "tokio-util": [
+      "MIT"
+    ],
+    "tokio-websockets": [
+      "MIT"
+    ],
+    "toml": [
+      "MIT OR Apache-2.0"
+    ],
+    "toml_datetime": [
+      "MIT OR Apache-2.0"
+    ],
+    "toml_edit": [
+      "MIT OR Apache-2.0"
+    ],
+    "toml_parser": [
+      "MIT OR Apache-2.0"
+    ],
+    "toml_writer": [
+      "MIT OR Apache-2.0"
+    ],
+    "tracing": [
+      "MIT"
+    ],
+    "tracing-attributes": [
+      "MIT"
+    ],
+    "tracing-core": [
+      "MIT"
+    ],
+    "tracing-log": [
+      "MIT"
+    ],
+    "tracing-subscriber": [
+      "MIT"
+    ],
+    "transpose": [
+      "MIT OR Apache-2.0"
+    ],
+    "tree-sitter": [
+      "MIT"
+    ],
+    "tree-sitter-bash": [
+      "MIT"
+    ],
+    "tree-sitter-c": [
+      "MIT"
+    ],
+    "tree-sitter-cpp": [
+      "MIT"
+    ],
+    "tree-sitter-css": [
+      "MIT"
+    ],
+    "tree-sitter-diff": [
+      "MIT"
+    ],
+    "tree-sitter-go": [
+      "MIT"
+    ],
+    "tree-sitter-html": [
+      "MIT"
+    ],
+    "tree-sitter-java": [
+      "MIT"
+    ],
+    "tree-sitter-javascript": [
+      "MIT"
+    ],
+    "tree-sitter-json": [
+      "MIT"
+    ],
+    "tree-sitter-language": [
+      "MIT"
+    ],
+    "tree-sitter-md": [
+      "MIT"
+    ],
+    "tree-sitter-python": [
+      "MIT"
+    ],
+    "tree-sitter-regex": [
+      "MIT"
+    ],
+    "tree-sitter-rust": [
+      "MIT"
+    ],
+    "tree-sitter-toml-ng": [
+      "MIT"
+    ],
+    "tree-sitter-typescript": [
+      "MIT"
+    ],
+    "tree-sitter-yaml": [
+      "MIT"
+    ],
+    "two-face": [
+      "MIT OR Apache-2.0"
+    ],
+    "twox-hash": [
+      "MIT"
+    ],
+    "typeid": [
+      "MIT OR Apache-2.0"
+    ],
+    "typenum": [
+      "MIT OR Apache-2.0"
+    ],
+    "ucd-trie": [
+      "MIT OR Apache-2.0"
+    ],
+    "uds_windows": [
+      "MIT"
+    ],
+    "uluru": [
+      "MPL-2.0"
+    ],
+    "unicase": [
+      "MIT OR Apache-2.0"
+    ],
+    "unicode-bidi": [
+      "MIT OR Apache-2.0"
+    ],
+    "unicode-bom": [
+      "Apache-2.0"
+    ],
+    "unicode-general-category": [
+      "Apache-2.0"
+    ],
+    "unicode-ident": [
+      "(MIT OR Apache-2.0) AND Unicode-3.0"
+    ],
+    "unicode-linebreak": [
+      "Apache-2.0"
+    ],
+    "unicode-normalization": [
+      "(MIT OR Apache-2.0) AND Unicode-3.0"
+    ],
+    "unicode-segmentation": [
+      "MIT OR Apache-2.0"
+    ],
+    "unicode-vo": [
+      "MIT/Apache-2.0"
+    ],
+    "unicode-width": [
+      "MIT OR Apache-2.0"
+    ],
+    "unicode-xid": [
+      "MIT OR Apache-2.0"
+    ],
+    "universal-hash": [
+      "MIT OR Apache-2.0"
+    ],
+    "untrusted": [
+      "ISC"
+    ],
+    "ureq": [
+      "MIT OR Apache-2.0"
+    ],
+    "ureq-proto": [
+      "MIT OR Apache-2.0"
+    ],
+    "url": [
+      "MIT OR Apache-2.0"
+    ],
+    "utf8-zero": [
+      "MIT OR Apache-2.0"
+    ],
+    "utf8_iter": [
+      "Apache-2.0 OR MIT"
+    ],
+    "uuid": [
+      "Apache-2.0 OR MIT"
+    ],
+    "valuable": [
+      "MIT"
+    ],
+    "vcpkg": [
+      "MIT/Apache-2.0"
+    ],
+    "version_check": [
+      "MIT/Apache-2.0"
+    ],
+    "vsimd": [
+      "MIT"
+    ],
+    "vswhom": [
+      "MIT"
+    ],
+    "vswhom-sys": [
+      "MIT"
+    ],
+    "walkdir": [
+      "Unlicense/MIT"
+    ],
+    "wasi": [
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    ],
+    "wasip2": [
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    ],
+    "wasm-bindgen": [
+      "MIT OR Apache-2.0"
+    ],
+    "wasm-bindgen-futures": [
+      "MIT OR Apache-2.0"
+    ],
+    "wasm-bindgen-macro": [
+      "MIT OR Apache-2.0"
+    ],
+    "wasm-bindgen-macro-support": [
+      "MIT OR Apache-2.0"
+    ],
+    "wasm-bindgen-shared": [
+      "MIT OR Apache-2.0"
+    ],
+    "wasm-bindgen-test": [
+      "MIT OR Apache-2.0"
+    ],
+    "wasm-bindgen-test-macro": [
+      "MIT OR Apache-2.0"
+    ],
+    "wasm-bindgen-test-shared": [
+      "MIT OR Apache-2.0"
+    ],
+    "wasm-encoder": [
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    ],
+    "wasmparser": [
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    ],
+    "wasmprinter": [
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    ],
+    "wasmtime": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-c-api-impl": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-environ": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-asm-macros": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-c-api-macros": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-cranelift": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-fiber": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-jit-debug": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-jit-icache-coherence": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-math": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-slab": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-unwinder": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-versioned-export-macros": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wasmtime-internal-winch": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "wayland-backend": [
+      "MIT"
+    ],
+    "wayland-client": [
+      "MIT"
+    ],
+    "wayland-cursor": [
+      "MIT"
+    ],
+    "wayland-protocols": [
+      "MIT"
+    ],
+    "wayland-protocols-wlr": [
+      "MIT"
+    ],
+    "wayland-scanner": [
+      "MIT"
+    ],
+    "wayland-sys": [
+      "MIT"
+    ],
+    "web-sys": [
+      "MIT OR Apache-2.0"
+    ],
+    "web-time": [
+      "MIT OR Apache-2.0"
+    ],
+    "webpki-root-certs": [
+      "CDLA-Permissive-2.0"
+    ],
+    "webpki-roots": [
+      "CDLA-Permissive-2.0"
+    ],
+    "webrtc": [
+      "MIT/Apache-2.0"
+    ],
+    "webview2-com": [
+      "MIT"
+    ],
+    "webview2-com-macros": [
+      "MIT"
+    ],
+    "webview2-com-sys": [
+      "MIT"
+    ],
+    "weezl": [
+      "MIT OR Apache-2.0"
+    ],
+    "winapi": [
+      "MIT/Apache-2.0"
+    ],
+    "winapi-i686-pc-windows-gnu": [
+      "MIT"
+    ],
+    "winapi-util": [
+      "Unlicense OR MIT"
+    ],
+    "winapi-x86_64-pc-windows-gnu": [
+      "MIT"
+    ],
+    "winch-codegen": [
+      "Apache-2.0 WITH LLVM-exception"
+    ],
+    "windows": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-collections": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-core": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-future": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-implement": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-interface": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-link": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-numerics": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-result": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-strings": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-sys": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-targets": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows-threading": [
+      "MIT OR Apache-2.0"
+    ],
+    "windows_aarch64_gnullvm": [
+      "MIT"
+    ],
+    "windows_aarch64_msvc": [
+      "MIT"
+    ],
+    "windows_i686_gnu": [
+      "MIT"
+    ],
+    "windows_i686_gnullvm": [
+      "MIT"
+    ],
+    "windows_i686_msvc": [
+      "MIT"
+    ],
+    "windows_x86_64_gnu": [
+      "MIT"
+    ],
+    "windows_x86_64_gnullvm": [
+      "MIT"
+    ],
+    "windows_x86_64_msvc": [
+      "MIT"
+    ],
+    "winnow": [
+      "MIT"
+    ],
+    "winreg": [
+      "MIT"
+    ],
+    "wit-bindgen": [
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    ],
+    "wnaf": [
+      "Apache-2.0 OR MIT"
+    ],
+    "writeable": [
+      "Unicode-3.0"
+    ],
+    "x11rb": [
+      "MIT OR Apache-2.0"
+    ],
+    "x11rb-protocol": [
+      "MIT OR Apache-2.0"
+    ],
+    "x448": [
+      "Apache-2.0 OR MIT"
+    ],
+    "x509-parser": [
+      "MIT OR Apache-2.0"
+    ],
+    "xcursor": [
+      "MIT"
+    ],
+    "xkbcommon-dl": [
+      "MIT"
+    ],
+    "xkeysym": [
+      "MIT OR Apache-2.0 OR Zlib"
+    ],
+    "xutf": [
+      "MIT"
+    ],
+    "xxhash-rust": [
+      "BSL-1.0"
+    ],
+    "yaml-rust": [
+      "MIT/Apache-2.0"
+    ],
+    "yasna": [
+      "MIT OR Apache-2.0"
+    ],
+    "yoke": [
+      "Unicode-3.0"
+    ],
+    "yoke-derive": [
+      "Unicode-3.0"
+    ],
+    "zbus": [
+      "MIT"
+    ],
+    "zbus_macros": [
+      "MIT"
+    ],
+    "zbus_utils": [
+      "MIT"
+    ],
+    "zcheapstr": [
+      "MIT"
+    ],
+    "zerocopy": [
+      "BSD-2-Clause OR Apache-2.0 OR MIT"
+    ],
+    "zerocopy-derive": [
+      "BSD-2-Clause OR Apache-2.0 OR MIT"
+    ],
+    "zerofrom": [
+      "Unicode-3.0"
+    ],
+    "zerofrom-derive": [
+      "Unicode-3.0"
+    ],
+    "zeroize": [
+      "Apache-2.0 OR MIT"
+    ],
+    "zeroize_derive": [
+      "Apache-2.0 OR MIT"
+    ],
+    "zerotrie": [
+      "Unicode-3.0"
+    ],
+    "zerovec": [
+      "Unicode-3.0"
+    ],
+    "zerovec-derive": [
+      "Unicode-3.0"
+    ],
+    "zlib-rs": [
+      "Zlib"
+    ],
+    "zmij": [
+      "MIT"
+    ],
+    "zruntime": [
+      "MIT"
+    ],
+    "zstd": [
+      "BSD-3-Clause"
+    ],
+    "zstd-safe": [
+      "BSD-3-Clause"
+    ],
+    "zstd-sys": [
+      "BSD-3-Clause"
+    ],
+    "zune-core": [
+      "MIT OR Apache-2.0 OR Zlib"
+    ],
+    "zune-jpeg": [
+      "MIT OR Apache-2.0 OR Zlib"
+    ]
+  },
+  "notices_and_fonts": {
+    "LICENSE": "048c9ebb09976a1c2e895d23f91dbe9114bd7858bfd7ff3b6a8f957feccbdfeb",
+    "app/tern-icons/NOTICE.md": "6ef7e9b19fac729007aa6f4e092bfe866a715ccf214d31ec29b499460dd0315e",
+    "app/tern-prompt/NOTICE.md": "ee666333545adac6a71dec45c410f21af4126dac85f815e41c1a30046070de9d",
+    "app/tern/themes/NOTICE.md": "d6cc9ad1dcb7be5188ce94e1ebb402d8f95ed9ec25a9a831fd76c4e1981d95cc",
+    "lib/canvas/src/ink/NOTICE.md": "280f07945bdccadc38177756a0172f9e580a06ab1bf5700c05125677189167a9",
+    "lib/css/NOTICE.md": "74b5bbe3f6c4e5afa20b04c6ac4355fddf2c1892fef0a717e87bf3e129bbe8f4",
+    "lib/data/rules-templates/NOTICE.md": "c5006df8e20491cbf525b763328dda762091ab0c63e97d6f541456c23485d8ea",
+    "lib/fonts-symbols/NOTICE.md": "c0e5a704be36b8a9e1ebaeab0add3e3d4a5fad167f3e7a70044368da6ae876ed",
+    "lib/fonts-symbols/fonts/SymbolsNerdFont-Regular.ttf": "2839f0a572d4559f3f17a6fb74b8772e183f0c0a47150998ab194932cad55829",
+    "lib/fonts-symbols/licenses/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "lib/fonts-symbols/licenses/codicons.txt": "9bbc1ea9fe5c96df01b311a2ac864d5b18fc87b9948bfd14770e4b44db755ee9",
+    "lib/fonts-symbols/licenses/devicons.txt": "121194741d4a915b9f5890fdd6dd95121f9b1f816517c792358d72d7c838d664",
+    "lib/fonts-symbols/licenses/font-awesome-extension.txt": "b47b15d771c4507a75ff65beca3a78168d6af4cca9b45177a1aa817139c64ba5",
+    "lib/fonts-symbols/licenses/font-awesome.txt": "de784a808496d49f5f80dd9d1d6e9a51cff712cfbc339e7c25155631ae3cdb5d",
+    "lib/fonts-symbols/licenses/font-logos.txt": "88d9b4eb60579c191ec391ca04c16130572d7eedc4a86daa58bf28c6e14c9bcd",
+    "lib/fonts-symbols/licenses/hack.txt": "1f61bb7c790c59b4b0ecdf304628b94e42ae4c8020094a8c3da73381ab212623",
+    "lib/fonts-symbols/licenses/iec-power-symbols.txt": "11aef1cdf2d58d822e6857e2574870ccc59d4900052bf5c098e319d750e7ac3d",
+    "lib/fonts-symbols/licenses/material-design-icons.txt": "3bae6305bcaa6d10219b999f65c342034c2d40b1c0e8567fa08605e73ccba829",
+    "lib/fonts-symbols/licenses/nerd-fonts.txt": "84a7a98c82140fb12c37fe42b93805baa16024cb3e5acc599b7ffe612c55d847",
+    "lib/fonts-symbols/licenses/octicons.txt": "4f886642f9e8d99eeadd484acdac011c3fde8a338faf52f5ca1408c13b9a9b63",
+    "lib/fonts-symbols/licenses/pomicons.txt": "cb4797a9745683f287c28833db596e9d68ec43082d59359b3a49c504f0f610ce",
+    "lib/fonts-symbols/licenses/powerline-extra.txt": "544307a58e6826c24145b2af1c3578b53e2e21ae0e6c67ab4c6abd544304d26a",
+    "lib/fonts-symbols/licenses/powerline-symbols.txt": "46d5355e4734468135d8e4a30d0916292cc4df2b3ec30aa68c866f82497933be",
+    "lib/fonts-symbols/licenses/seti-ui.txt": "d4d2d888c6a0a220a7b0e2d6013cf37539b0e05ef937002b3b33bdb364575b88",
+    "lib/fonts-symbols/licenses/weather-icons.txt": "fc65d66a13a915237c765cfe89d9c1aeb80d170ff7f80921db1dd76bd135b542",
+    "lib/git/NOTICE.md": "fbe3da34380ad95f639058bbdd4520ee2cf5f3b786eeeb19ab20aeb9f269c4b5",
+    "lib/hpatch/LICENSE.HDiffPatch": "871d72caf034c8a2b366a8aa994563b14f769a2e836f8d6f20f2a96dca0b5990",
+    "lib/icons/NOTICE.md": "c6c5e658fd8f99b968d0695aa72d4c64f7a98206a1085fe8672b778ef53faf5f",
+    "lib/image/src/ktx/NOTICE.md": "8de779f8f364d0ab39147a3eee06c0195a546542815c7efad7ea62c17a8e042b",
+    "lib/kit/NOTICE.md": "1077f0db5fca5eafdfa0f01818f0dc9f6678d1a3cc310a787ae9ed86b52bbe94",
+    "lib/layout/LICENSE-TAFFY": "41a74f4779ecf25e4246eee194b9ca8f511016c0a6270eb227945d3d9ed8a99d",
+    "lib/markdown/src/edit/NOTICE.md": "f9e334f63e73322b30340d13dac9d646ebf2ab80fa71770c16d218036b779f08",
+    "lib/markdown/src/edit/source/NOTICE.md": "a701898fed57b44fa1596a115aa3c9009e3a23aee7da784d546fc6339f9a3894",
+    "lib/syntax/NOTICE.md": "5153ba408777150956b6f1285c4222fe0958de335c704593e4e2e9529a351b28",
+    "lib/syntax/licenses/two-face-acknowledgements_full.md": "38dd7d794068be97316fad6db366bdd91cb83ec7eaf445594fa22b378c7d18bb",
+    "lib/syntax/src/syntaxes/NOTICE.md": "bcc93226c52407ed6c34d9504424dfed2de05ae3220c8597bc53e66b3e714961",
+    "lib/syntax/src/syntaxes/licenses/Sublime-CMakeLists-LICENSE.txt": "c601a2d768dce487003a94772fac751963dac65784b32b62bebbeb62c5aecc9e",
+    "lib/syntax/src/syntaxes/licenses/SublimeText-Mermaid-LICENSE.txt": "67cab231f9572e10bf6259bf99954920fb5ed38aa0918d45c1e9398dffd703ad",
+    "lib/syntax/src/syntaxes/licenses/TypeScript-Sublime-Plugin-LICENSE.txt": "cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14",
+    "lib/syntax/src/syntaxes/licenses/TypeScript-TmLanguage-LICENSE.txt": "3389ba8955988c98891b041000e5cb916c7a3c1ac6f14b433a77755a39517e29",
+    "lib/syntax/src/syntaxes/licenses/bat-LICENSE-MIT.txt": "dccda9eb9533f5c65624a1106536c6cfde46008d58e60b3faf154e8b9fd5b46e",
+    "lib/syntax/src/syntaxes/licenses/sublime-kotlin-LICENSE.txt": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c",
+    "lib/syntax/src/syntaxes/licenses/sublime-nix-LICENSE.txt": "1cb5064b01955e4c356b66ab02a410b250d86060ad8afc57cb1ee05d515c12ee",
+    "lib/syntax/src/syntaxes/licenses/sublime-text-gleam-LICENSE.txt": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+    "lib/syntax/src/syntaxes/licenses/sublimehq-Packages-LICENSE.txt": "6aa3901416905d6ed0fc6b0fcca75e6649f4066db3f610e9653d0e0049e139e7",
+    "lib/syntax/src/syntaxes/licenses/sublimehq-Packages-Rust-LICENSE.txt": "89807acf2309bd285f033404ee78581602f3cd9b819a16ac2f0e5f60ff4a473e",
+    "lib/tex/fonts/GUST-FONT-LICENSE.txt": "2bd69affc3da00715116f713f57eab9707e96daf3562ad0215987b15b9c16f73",
+    "lib/tex/fonts/NOTICE.md": "553cdd068df3fbbd173f8b294e902df9630ed037e2a350312550bc389c196a47",
+    "lib/tex/fonts/latinmodern-math.otf": "6075562b771f8b82f0c179e363389684f2dd09de30038269e2628e504bd7be0f",
+    "lib/text/tests/fixtures/NOTICE.md": "a69adffb836e254ea46221d0c901908e9a8a5b0b9156d422bc3e0b46d669288b",
+    "lib/theme-geist/fonts/Excalifont-OFL.txt": "7577a8675830e90b4187ccaf4f88903d21faa86d0911116f753da1a85238a1e8",
+    "lib/theme-geist/fonts/Excalifont-Regular.ttf": "e70216d9d38152069c81df7a6be4a4dae53950e6e2511b9a6f8a16656f8e14b9",
+    "lib/theme-geist/fonts/Geist-OFL.txt": "5f07b60372af8fdcc34ad71341f4f4a4dc9c097699649e8367de5df656caf8e0",
+    "lib/theme-geist/fonts/GeistItalicVariable.ttf": "6de1f50bda0065a48af84305f397fee4d8c4afdade21a7ef17481d886506b753",
+    "lib/theme-geist/fonts/GeistVariable.ttf": "7f57c0a648bad24a125960ce59b4e646c9ee9ebcdaf4b36f4eeca32eb54d847a",
+    "lib/theme-geist/fonts/IoskeleyMono-OFL.txt": "1084285bd2bddf706d566e11a92fcbae2706da4a8eafac49ed34c871d01fb7fe",
+    "lib/theme-geist/fonts/IoskeleyMonoTerm-Medium.ttf": "57018f8a65e066a73b8e7970298e0bb035c7c50753f1148c86f6a83359fc5447",
+    "lib/theme-geist/fonts/IoskeleyMonoTerm-Regular.ttf": "16b3513b19e394f84437fadd86c014c92ec6be167cdc0df1ec517b17f02c6808",
+    "lib/theme-geist/fonts/web/DejaVuSans-Fallback.ttf": "033a4ce5eea5b3d3a495ae04f40188cce6cf27a237ba7299aecd27e9579fefce",
+    "lib/theme-geist/fonts/web/DejaVuSans-LICENSE.txt": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93",
+    "lib/theme-geist/fonts/web/Inter-Fallback.ttf": "a585fc226c497f3ab7e5e5595ba38f58b1932ecd66af219e404f72fc380c72d4",
+    "lib/theme-geist/fonts/web/Inter-OFL.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+    "lib/theme-geist/fonts/web/NOTICE.md": "ca220528fc6c6946604e0605054f7909986b329ba4c4e4a1e046174682be00b3",
+    "lib/theme-geist/fonts/web/Twemoji-LICENSE.md": "64419edc28e9163204c3be73f835a8dfc34cd6c9b8f7d067bb685f119f839a99",
+    "lib/theme-geist/fonts/web/Twemoji.ttf": "fc513e5335774b008a8f7c08dc765c9b4ff7530021e4ff4945a425e92525dd80",
+    "sdk/LICENSE": "048c9ebb09976a1c2e895d23f91dbe9114bd7858bfd7ff3b6a8f957feccbdfeb",
+    "tools/android/NOTICE.md": "6b391462982d212376840efc9b095d5e454119f716bbaf1a0b16670b8d89bc28",
+    "tools/build/conpty/LICENSE": "ad0cf28f3381ca9bb0bf101d127402d44c17bfa0991e1a00bff7ae6679e9dada",
+    "tools/build/conpty/NOTICE.md": "6ad65e67ba59fa9dcffcc90952a70e73359547fc6ccd7c09f8d0288fe283dfd4",
+    "tools/licenses/noto-web-OFL.txt": "d65bb1781e81094ea96ca1a5d6e1e3aedad44eee83a6a910ec3176fda88813ea",
+    "tools/licenses/rust-std-NOTICE.md": "b4ae803e58d9f8890dd051abd32bf940c3439e51dbe606fdae4222cebe53acd1",
+    "vendor/android-activity/LICENSE": "9885fa029a2925a4cb30a3f9d7cd2d7b7e627ddc8d3ffaafd4583332d026a5b4",
+    "vendor/android-activity/LICENSE-APACHE": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
+    "vendor/android-activity/LICENSE-MIT": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1",
+    "vendor/khronos-egl/LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+    "vendor/khronos-egl/LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+    "vendor/merman-core/LICENSE-APACHE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "vendor/merman-core/LICENSE-MIT": "645fe3acd17f0ec18b05a5cbc8071c16fc888bfa8356d9087c265df69464d893",
+    "vendor/merman-core/THIRD_PARTY_LICENSES/dompurify/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "vendor/merman-core/THIRD_PARTY_LICENSES/mermaid/LICENSE": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
+    "vendor/merman-core/THIRD_PARTY_LICENSES/sanitize-url/LICENSE": "0984740e0c3d725c8044dec7edcefe1dbce180ef5a7bc710c251e19607000158",
+    "vendor/merman-core/THIRD_PARTY_LICENSES/zenuml-core/LICENSE": "d4a77cbf1dc0975cd4be7266972dc6d3a6c6d68d43235384d6e4b6f12934e978",
+    "vendor/merman-render/LICENSE-APACHE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "vendor/merman-render/LICENSE-MIT": "645fe3acd17f0ec18b05a5cbc8071c16fc888bfa8356d9087c265df69464d893",
+    "vendor/merman-render/THIRD_PARTY_LICENSES/d3-shape/LICENSE": "faa682e3e430941f958d26180458f5934a62f58dac4d70ccdd15608c15d0f884",
+    "vendor/merman-render/THIRD_PARTY_LICENSES/fmin/LICENSE": "e4503e78185bff178d3ee91835f082d05771da1b3a2d795f17e03a40251bab77",
+    "vendor/merman-render/THIRD_PARTY_LICENSES/mermaid/LICENSE": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
+    "vendor/merman-render/THIRD_PARTY_LICENSES/rough-rs/LICENSE": "0bef4264af5b4af4de4b01700f27afb7bdaf7498949692ff272ebf24489b0531",
+    "vendor/merman-render/THIRD_PARTY_LICENSES/roughjs/LICENSE": "dca9a392272606ac748ac0976a2a1133f14eef841c27beaa51a844d53c56a09d",
+    "vendor/merman-render/THIRD_PARTY_LICENSES/unicode-linebreak/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "vendor/merman-render/THIRD_PARTY_LICENSES/venn-js/LICENSE": "6a3508febf2cfccfee96597394543a6154a4bb0b1f91f28404be42c09e9fcb54",
+    "vendor/merman-render/THIRD_PARTY_LICENSES/zenuml-core/LICENSE": "d4a77cbf1dc0975cd4be7266972dc6d3a6c6d68d43235384d6e4b6f12934e978",
+    "vendor/merman-render/THIRD_PARTY_NOTICES.md": "1e287ec4bcd573267173de85e093c35566ce910d136ad77deafe9598ad4f6ed9",
+    "vendor/merman-render/assets/zenuml/LICENSE": "d4a77cbf1dc0975cd4be7266972dc6d3a6c6d68d43235384d6e4b6f12934e978",
+    "vendor/mio/LICENSE": "07919255c7e04793d8ea760d6c2ce32d19f9ff02bdbdde3ce90b1e1880929a9b",
+    "vendor/noq-proto/LICENSE-APACHE": "a237a9d796dd30eebc8def7ee282c691be4c884454444510d702644f20669c15",
+    "vendor/noq-proto/LICENSE-MIT": "9e654cd17a17880f43a84c9c024f9ca7a320ed906d521072c15aa2e8daff8df0",
+    "vendor/syntect/LICENSE.txt": "c695a20d7feb2463ecc9f0a966c88ed1581e364e1e22796e0ded020b571fa43b",
+    "vendor/sysinfo/LICENSE": "1f14f9ce70a5fdedab449bb32cd7d3f20e6e9d18c2a2b74221fc203db8684d43",
+    "vendor/tracing-core/LICENSE": "898b1ae9821e98daf8964c8d6c7f61641f5f5aa78ad500020771c0939ee0dea1",
+    "vendor/tracing-core/src/spin/LICENSE": "58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79",
+    "vendor/tree-sitter/LICENSE": "c5cfb43042b6b72045f4ba997834d0a7786d2793d91680868b5815b39f14fc78",
+    "vendor/tree-sitter/src/unicode/LICENSE": "6a18c5fac70d7860b57f5b72b4e2c9a1ba6b3d2741eef7ff9767c5379364f10d",
+    "vendor/x11rb/LICENSE-APACHE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "vendor/x11rb/LICENSE-MIT": "a72561f47c1f665535930f606739d9098a6186802d5e2e8ec491faf00f4add5b"
+  }
+}

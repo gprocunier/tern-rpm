@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Tern
+GenericName=Terminal Emulator
+Comment=Open a shell in a multiplexing terminal
+Icon=so.stencil.tern
+Exec=/usr/bin/tern
+TryExec=/usr/bin/tern
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=Shell;Console;Command;
+StartupWMClass=so.stencil.tern
+X-TerminalArgExec=-e
