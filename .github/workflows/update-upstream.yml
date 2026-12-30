@@ -56,7 +56,7 @@ jobs:
           docker run --rm -v "$PWD:/pkg:ro" -w /pkg registry.fedoraproject.org/fedora:45 bash -ec '
             dnf -qy --setopt=install_weak_deps=False install \
               make gcc python3 openssl gnupg2 git-core gzip xz zstd patch tar \
-              findutils rpm-build rpmlint desktop-file-utils cpio diffutils
+              findutils rpm-build rpmlint desktop-file-utils cpio diffutils fedora-license-data
             bash scripts/check-candidate.sh
           '
 
@@ -96,8 +96,9 @@ jobs:
   monitor:
     needs: [candidate, publish]
     if: >-
-      !cancelled() && needs.candidate.result == 'success' &&
-      (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+      !cancelled() && needs.candidate.result != 'skipped' &&
+      github.repository == 'gprocunier/tern-rpm' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 335
     outputs:
@@ -114,8 +115,14 @@ jobs:
         env:
           TAG: ${{ needs.candidate.outputs.tag }}
           PACKAGING_COMMIT: ${{ needs.publish.outputs.commit }}
+          DISCOVERY: ${{ needs.candidate.result }}
+          PUBLICATION: ${{ needs.publish.result }}
         run: |
           echo "checkout=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ $DISCOVERY != success || $PUBLICATION == failure ]]; then
+            echo "::warning::Release check failed. Verifying the currently tagged packaging on main."
+            TAG=$(python3 scripts/update-upstream.py --current-tag)
+          fi
           python3 -u scripts/reconcile.py "$TAG" --wait 19200
 
   verify:

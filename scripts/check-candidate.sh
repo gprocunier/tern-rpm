@@ -4,6 +4,7 @@ set -euo pipefail
 out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
 desktop-file-validate packaging/*.desktop
+python3 -B scripts/check-licenses.py
 make -f .copr/Makefile srpm spec="$PWD/tern.spec" outdir="$out"
 set -- "$out"/*.src.rpm
 [[ $# == 1 && -f $1 ]]

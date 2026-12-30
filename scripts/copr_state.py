@@ -91,6 +91,8 @@ def configured():
 
 
 def build_url(bid):
+    if not bid:
+        return PROJECT_URL + "builds/"
     return f"{PROJECT_URL}build/{int(bid)}/"
 
 

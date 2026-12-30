@@ -158,6 +158,15 @@ def verify_existing(tag):
     return commit
 
 
+def current_tag():
+    """Resolve the installed release independently of a failed update attempt."""
+    data = pins(SPEC)
+    tag, missing = tag_for(data, set(git("tag", "--list", "tern-*").splitlines()))
+    require(not missing, f"Unpublished packaging on main. Missing {tag}")
+    verify_existing(tag)
+    return tag
+
+
 def export(**values):
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
@@ -292,11 +301,15 @@ def publish():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--publish", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--publish", action="store_true")
+    mode.add_argument("--current-tag", action="store_true")
     args = parser.parse_args()
     os.chdir(ROOT)
     if args.publish:
         publish()
+    elif args.current_tag:
+        print(current_tag())
     else:
         result = calculate()
         print(

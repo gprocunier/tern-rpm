@@ -21,6 +21,9 @@ import trust
 module = importlib.util.spec_from_file_location("updater", BASE / "scripts/update-upstream.py")
 updater = importlib.util.module_from_spec(module)
 module.loader.exec_module(updater)
+licenses = importlib.util.spec_from_file_location("licenses", BASE / "scripts/check-licenses.py")
+eligibility = importlib.util.module_from_spec(licenses)
+licenses.loader.exec_module(eligibility)
 FIXTURES = BASE / "tests/fixtures"
 COMMITS = {
     "1.0.6": "d6485d8bb7d52c5ab791ce0daf5b822bf8baf749",
@@ -99,6 +102,20 @@ class Provenance(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ValueError, "licensing review"):
                 policy.compare(reviewed | changed, reviewed)
+
+    def test_fedora_license_status_and_usage(self):
+        inventory = {
+            "1": {"license": {"expression": "MIT", "status": ["allowed"]}},
+            "2": {"license": {"expression": "OFL-1.1", "status": ["allowed-fonts"]}},
+            "3": {"license": {"expression": "CC0-1.0", "status": ["allowed-content"]}},
+        }
+        spec = "License: MIT AND OFL-1.1 AND CC0-1.0"
+        self.assertEqual(eligibility.review(spec, inventory), 3)
+        with self.assertRaisesRegex(ValueError, "eligibility"):
+            eligibility.review(spec + " AND LicenseRef-Unknown", inventory)
+        inventory["1"]["license"]["status"] = ["allowed-content"]
+        with self.assertRaisesRegex(ValueError, "eligibility"):
+            eligibility.review(spec, inventory)
 
 
 class Versioning(unittest.TestCase):
@@ -189,7 +206,10 @@ class LocalPublication(unittest.TestCase):
                 )
                 local_git("add", ".")
                 local_git("commit", "-m", "Offline fixture")
+                with self.assertRaisesRegex(ValueError, "Unpublished packaging"):
+                    updater.current_tag()
                 local_git("tag", "tern-1.0.6-4")
+                self.assertEqual(updater.current_tag(), "tern-1.0.6-4")
                 local_git("push", "origin", "main", "--tags")
 
                 def mock_archive(_, path, expected):
@@ -231,6 +251,7 @@ class LocalPublication(unittest.TestCase):
                     updater.publish()
                     self.assertEqual(fetch.call_count, 1, "writer must not fetch source archives")
                     tagged = local_git("rev-parse", "tern-1.0.7-1")
+                    self.assertEqual(updater.current_tag(), "tern-1.0.7-1")
                     self.assertEqual(local_git("rev-parse", "HEAD"), tagged)
                     os.environ["GITHUB_SHA"] = tagged
                     second = updater.calculate()
@@ -242,6 +263,8 @@ class LocalPublication(unittest.TestCase):
                     local_git("commit", "-m", "Change input without revision")
                     with self.assertRaisesRegex(ValueError, "different packaging"):
                         updater.verify_existing(plan["tag"])
+                    with self.assertRaisesRegex(ValueError, "different packaging"):
+                        updater.current_tag()
 
 
 if __name__ == "__main__":

@@ -1,9 +1,13 @@
 """Exercise eight-target reconciliation without contacting COPR."""
 
+import os
 import sys
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / "scripts"))
@@ -60,6 +64,42 @@ class Reconciliation(unittest.TestCase):
             self.assertEqual(state.retryable(results, [one]), [])
         results = state.fold(TARGETS, TARGETS, [(2, {one: "failed"}), (1, self.success)])
         self.assertEqual(state.retryable(results, TARGETS), [])
+
+    def test_authenticated_retry_checks_for_late_queue_arrival(self):
+        failed, late = "fedora-rawhide-x86_64", "rhel-10-aarch64"
+        first = self.success | {failed: "failed", late: "failed"}
+        before = state.fold(TARGETS, TARGETS, [(1, first)])
+        after = state.fold(TARGETS, TARGETS, [(1, first), (2, {late: "pending"})])
+        args = SimpleNamespace(tag="tern-1.0.7-1", retry=TARGETS, execute=True)
+        client = Mock()
+        auth = client.create_from_config_file.return_value.project_proxy.auth_check
+        auth.return_value = SimpleNamespace(name="greg-at-redhat")
+        copr = SimpleNamespace(Client=client)
+        with (
+            patch.dict(sys.modules, {"copr.v3": copr}),
+            patch.dict(os.environ, {"GITHUB_ACTIONS": ""}),
+            patch.object(reconcile, "snapshot", return_value=after),
+            patch.object(
+                reconcile.subprocess, "run", return_value=SimpleNamespace(returncode=0)
+            ) as run,
+            redirect_stdout(StringIO()),
+        ):
+            reconcile.recover(args, "a" * 40, PINS, before)
+            self.assertEqual(run.call_args.args[0], reconcile.command("a" * 40, [failed]))
+            self.assertEqual(run.call_count, 1)
+            auth.return_value = SimpleNamespace(name="wrong-account")
+            with self.assertRaisesRegex(ValueError, "Wrong COPR"):
+                reconcile.recover(args, "a" * 40, PINS, before)
+            with (
+                patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}),
+                self.assertRaisesRegex(ValueError, "local clients"),
+            ):
+                reconcile.recover(args, "a" * 40, PINS, before)
+            self.assertEqual(run.call_count, 1)
+
+    def test_missing_delivery_links_to_real_project(self):
+        self.assertEqual(state.build_url(0), state.PROJECT_URL + "builds/")
+        self.assertEqual(state.build_url(1), state.PROJECT_URL + "build/1/")
 
     def test_reject_an_epel_dependency_and_distinguish_crb_metadata(self):
         for target in (n for n in TARGETS if not n.startswith("fedora-")):

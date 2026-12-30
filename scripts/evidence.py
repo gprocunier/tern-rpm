@@ -17,10 +17,16 @@ def main():
     bid = int(os.environ["BUILD_ID"])
     require(target in targets(), "Unknown target")
     print(f"{target} {build_url(bid)}", flush=True)
-    require(
-        bid > 0 and os.environ["BUILD_STATE"] == "succeeded",
-        f"Missing or unsuccessful COPR build on {target}. See {build_url(bid)}",
-    )
+    state = os.environ["BUILD_STATE"]
+    if bid <= 0 or state != "succeeded":
+        require(re.fullmatch("[a-z_-]+", state), "Invalid build state")
+        if summary := os.getenv("GITHUB_STEP_SUMMARY"):
+            with open(summary, "a") as stream:
+                print(
+                    f"### [{target}]({build_url(bid)})\n\nCOPR **{state}**. Runtime unverified.",
+                    file=stream,
+                )
+        raise RuntimeError(f"{target} COPR state {state}. See {build_url(bid)}")
     data = pins(ROOT / "tern.spec")
     require(
         data["version"] == os.environ["EXPECTED_VERSION"]

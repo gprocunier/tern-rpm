@@ -102,9 +102,15 @@ def audit():
         check(("ubi-" if IS_UBI else "rhel-10-for-") in REPOS, "Wrong Red Hat repositories")
     else:
         check(DISTRIBUTION["ID"] == "fedora", "Wrong Fedora image")
-        if "rawhide" not in TARGET:
+        if "rawhide" in TARGET:
+            check(
+                DISTRIBUTION.get("REDHAT_SUPPORT_PRODUCT_VERSION") == "rawhide",
+                "Expected a Rawhide image",
+            )
+        else:
             check(version == TARGET.split("-")[1], "Wrong Fedora release")
-    check(re.search(r"\.(?:el|fc)\d+\.", PLAN["nevra"]), "Unexpected release format")
+    dist = (".el" if REPOS else ".fc") + version
+    check(PLAN["nevra"].endswith(f"{dist}.{ARCH}"), "RPM and test distribution differ")
     installed = run("rpm", "-qa", "--queryformat", "%{NAME}\n").splitlines()
     check(
         not any(re.match(r"(?:webkit|wpe|libwpe)", p, re.IGNORECASE) for p in installed),
@@ -120,6 +126,32 @@ def audit():
         for repo in REPOS.split(","):
             check(repo in enabled, "Missing intended EL repository " + repo)
     return set(installed)
+
+
+def audit_transaction(packages):
+    """Check the origin of every new package in the installed EL transaction."""
+    if not REPOS:
+        return
+    sources = {}
+    details = dnf("--cacheonly", "info", "--installed", *sorted(packages))
+    current = None
+    for line in details.splitlines():
+        if name := re.fullmatch(r"Name\s*:\s*(\S+)\s*", line):
+            current = name[1]
+        if origin := re.fullmatch(r"From repo(?:sitory)?\s*:\s*(\S+)\s*", line, re.IGNORECASE):
+            check(current in packages and current not in sources, "Ambiguous DNF result")
+            sources[current] = origin[1]
+    check(sources.keys() == packages, "Incomplete DNF package origins")
+    expected = repository()
+    allowed = set(REPOS.split(","))
+    for name, repo in sources.items():
+        if name == "tern":
+            check(repo == expected, "Expected Tern from the selected COPR")
+        else:
+            check(repo in allowed, f"Unexpected repository for EL dependency {name}")
+    for repo in sorted(allowed):
+        names = sorted(n for n, source in sources.items() if source == repo)
+        print(f"New dependencies from {repo} ({len(names)}): " + ", ".join(names), flush=True)
 
 
 def verify_signature(rpm, key):
@@ -187,6 +219,7 @@ def prepare():
     installed = audit() - before
     print(f"Installed {len(installed)} package(s) including {PLAN['nevra']} using {REPOS or 'Fedora'}")
     check("tern" in installed, "DNF did not install tern")
+    audit_transaction(installed)
     run("useradd", "-m", "-u", "1000", "-s", "/bin/bash", USER)
     run("runuser", "-u", USER, "--", "mkdir", "-p", SENTINEL.parent)
     run("runuser", "-u", USER, "--", "sh", "-c", 'echo "keep me" > "$1"', "_", SENTINEL)
@@ -286,14 +319,17 @@ def upgrade():
     check(run("rpm", "-q", "--qf", "%{VERSION}", "tern") == PLAN["version"], "Changed test version")
     check(SENTINEL.read_text().strip() == "keep me", "Lost data at lower revision")
     dnf("clean", "packages")
+    before = audit()
     dnf("upgrade", "tern")
     verify_installed()
+    audit_transaction((audit() - before) | {"tern"})
     print("DNF upgrade from signed local Release 0.1.test passed")
 
 
 def remove():
     dnf("remove", "tern")
     check(not run("rpm", "-qa", "tern"), "Package still installed")
+    audit()
     for path in [
         "/usr/bin/tern",
         "/usr/share/applications/so.stencil.tern.desktop",
