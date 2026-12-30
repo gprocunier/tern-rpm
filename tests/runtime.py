@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Run only in a disposable, native, freshly provisioned target container."""
+
+import configparser
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from urllib.request import urlopen
+
+from smoke import check
+
+WORK = Path("/exchange")
+PLAN = json.loads((WORK / "plan.json").read_text())
+TARGET = PLAN["target"]
+ARCH = TARGET.rsplit("-", 1)[1]
+USER = "terncheck"
+HOME = Path("/home") / USER
+SENTINEL = HOME / ".config/tern/rpm-preservation-test"
+PROJECT = "greg-at-redhat/tern"
+BASE = PLAN["results"] + TARGET + "/"
+KEY = PLAN["results"] + "pubkey.gpg"
+TARGET_RPM = PLAN["nevra"] + ".rpm"
+PROJECT_RPM = BASE + f"{PLAN['build']:08d}-tern/" + TARGET_RPM
+DISTRIBUTION = platform.freedesktop_os_release()
+IS_UBI = os.getenv("UBI_ONLY") == "1"
+REPOS = os.environ.get("BASE_REPOS", "")
+os.environ.update(LC_ALL="C", LANG="C")
+
+
+def run(*args, allow_failure=False, timeout=360):
+    result = subprocess.run(args, check=False, text=True, capture_output=True, timeout=timeout)
+    if result.returncode and not allow_failure:
+        # Do not dump arbitrary DNF or GitHub responses into Actions.
+        reason = next(
+            (
+                line[:180]
+                for line in (result.stderr + result.stdout).splitlines()
+                if re.match(r"^(?:Error:|No match|Problem:|RuntimeError:|Failed to|No package)", line)
+                and "://" not in line
+            ),
+            "",
+        )
+        raise RuntimeError(f"{args[0]} {args[1]} failed with status {result.returncode} {reason}")
+    return result.stdout.strip()
+
+
+def dnf(*args, project=True, only=False):
+    opts = [
+        "dnf",
+        "-y",
+        "-q",
+        "--setopt=install_weak_deps=False",
+        "--setopt=keepcache=True",
+        "--setopt=localpkg_gpgcheck=True",
+        "--setopt=gpgcheck=True",
+    ]
+    if REPOS or only:
+        opts.append("--disablerepo=*")
+        if not only:
+            opts.append("--enablerepo=" + REPOS)
+        if project:
+            opts.append("--enablerepo=" + repository())
+    return run(*opts, *args)
+
+
+def repository():
+    config = configparser.RawConfigParser()
+    config.read(Path("/etc/yum.repos.d").glob("*.repo"))
+    matching = [s for s in config.sections() if s.endswith(":greg-at-redhat:tern")]
+    check(len(matching) == 1, "Expected exactly one Tern repo")
+    section = config[matching[0]]
+    releasever = DISTRIBUTION.get("VERSION_ID", "rawhide").split(".")[0]
+    url = section["baseurl"]
+    for key, value in (("basearch", ARCH), ("releasever", releasever)):
+        url = url.replace("$" + key, value).replace("$" + "{" + key + "}", value)
+    check(url.rstrip("/") + "/" == BASE, f"Wrong DNF target, expected {BASE}")
+    check(
+        section.getboolean("enabled", fallback=True)
+        and section.getboolean("gpgcheck")
+        and section.getboolean("sslverify", fallback=True)
+        and section["gpgkey"] == KEY,
+        "Project key, TLS or RPM checking disabled",
+    )
+    return matching[0]
+
+
+def audit():
+    check(platform.machine() == ARCH, "A native runtime worker is required")
+    version = DISTRIBUTION.get("VERSION_ID", "").split(".")[0]
+    if TARGET.startswith("centos-stream-"):
+        check(DISTRIBUTION["ID"] == "centos" and version == "10", "Wrong Stream image")
+    elif TARGET.startswith("rhel-"):
+        check(DISTRIBUTION["ID"] == "rhel" and version == "10", "Wrong RHEL image")
+        check(("ubi-" if IS_UBI else "rhel-10-for-") in REPOS, "Wrong Red Hat repositories")
+    else:
+        check(DISTRIBUTION["ID"] == "fedora", "Wrong Fedora image")
+        if "rawhide" not in TARGET:
+            check(version == TARGET.split("-")[1], "Wrong Fedora release")
+    check(re.search(r"\.(?:el|fc)\d+\.", PLAN["nevra"]), "Unexpected release format")
+    installed = run("rpm", "-qa", "--queryformat", "%{NAME}\n").splitlines()
+    check(
+        not any(re.match(r"(?:webkit|wpe|libwpe)", p, re.IGNORECASE) for p in installed),
+        "Unexpected optional WebKit/WPE in core test root",
+    )
+    if REPOS:
+        enabled = dnf("repolist", "--enabled")
+        check(
+            not re.search(r"\b(?:epel|crb|codeready)\b", enabled, re.IGNORECASE),
+            "Disallowed EL repository",
+        )
+        check(not any("epel" in p.lower() for p in installed), "Unexpected EPEL package")
+        for repo in REPOS.split(","):
+            check(repo in enabled, "Missing intended EL repository " + repo)
+    return set(installed)
+
+
+def verify_signature(rpm, key):
+    with tempfile.TemporaryDirectory() as directory:
+        db = Path(directory)
+        info = run("gpg", "--batch", "--homedir", db, "--with-colons", "--show-keys", key)
+        fingerprints = [row.split(":")[9] for row in info.splitlines() if row.startswith("fpr:")]
+        check(info.count("pub:") == 1 and fingerprints, "Expected one project signing key")
+        run("rpm", "--dbpath", db, "--initdb")
+        run("rpmkeys", "--dbpath", db, "--import", key)
+        proof = run("rpmkeys", "--dbpath", db, "-Kv", rpm)
+        check(
+            re.search(r"signature,.*:\s*OK", proof, re.IGNORECASE)
+            and "NOKEY" not in proof
+            and "NOT OK" not in proof,
+            "Missing RPM signature",
+        )
+        return fingerprints[0]
+
+
+def prepare():
+    check(not Path("/usr/bin/tern").exists() and not run("rpm", "-qa", "tern"), "Contaminated image")
+    run("dnf", "clean", "all")
+    for attempt in range(4):
+        result = subprocess.run(
+            ["dnf", "-y", "copr", "enable", PROJECT, TARGET],
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+        if result.returncode == 0:
+            break
+        time.sleep(10 * (attempt + 1))
+    repo = repository()
+    print(f"Enabled {repo} at {BASE} on {DISTRIBUTION['PRETTY_NAME']}, UBI={IS_UBI}", flush=True)
+    audit()
+    keyfile = Path("/tmp/project.gpg")
+    # An explicit URL check prevents a successful install from an older build
+    # or an identically named package in a different repository.
+    for attempt in range(16):
+        try:
+            choices = dnf("--refresh", "repoquery", "--available", "--location", "tern", only=True)
+            if PROJECT_RPM in choices.splitlines():
+                with urlopen(KEY, timeout=40) as response:
+                    check(response.url == KEY, "Signing key redirect")
+                    keyfile.write_bytes(response.read(65536))
+                break
+        except (OSError, RuntimeError):
+            pass
+        if attempt == 15:
+            raise RuntimeError(f"Timed out waiting for {PROJECT_RPM}")
+        print(f"Waiting for signed metadata for {PLAN['nevra']} ({attempt + 1}/16)", flush=True)
+        time.sleep(30)
+    # No cached Tern or sideloaded RPM is present at the first installation.
+    check(not list(Path("/var/cache").rglob("tern-*.rpm")), "Found a cached Tern RPM")
+    info = run("gpg", "--batch", "--with-colons", "--show-keys", keyfile)
+    fpr = next(line.split(":")[9] for line in info.splitlines() if line.startswith("fpr:"))
+    check(not PLAN["key"] or fpr == PLAN["key"], "COPR project signing key changed")
+    check(info.count("pub:") == 1, "Unexpected project key bundle")
+    run("rpmkeys", "--import", keyfile)
+    print(f"Project key {fpr} from {KEY}", flush=True)
+    before = audit()
+    dnf("install", "tern")
+    verify_installed()
+    installed = audit() - before
+    print(f"Installed {len(installed)} package(s) including {PLAN['nevra']} using {REPOS or 'Fedora'}")
+    check("tern" in installed, "DNF did not install tern")
+    run("useradd", "-m", "-u", "1000", "-s", "/bin/bash", USER)
+    run("runuser", "-u", USER, "--", "mkdir", "-p", SENTINEL.parent)
+    run("runuser", "-u", USER, "--", "sh", "-c", 'echo "keep me" > "$1"', "_", SENTINEL)
+    payload = WORK / "payload"
+    payload.mkdir()
+    shutil.copyfile("/usr/bin/tern", payload / "tern")
+    for filename in ["LICENSE", "THIRD-PARTY-NOTICES.txt", "PACKAGING-LICENSE"]:
+        shutil.copyfile(Path("/usr/share/licenses/tern") / filename, payload / filename)
+    (payload / "license-id").write_text(run("rpm", "-q", "--qf", "%{LICENSE}", "tern"))
+    for file in payload.iterdir():
+        file.chmod(0o644)
+
+
+def verify_installed():
+    actual = run("rpm", "-q", "--qf", "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}", "tern")
+    check(actual == PLAN["nevra"], "Wrong installed NEVRA " + actual)
+    check(not run("rpm", "-V", "tern"), "Changed package files")
+    origin = dnf("--cacheonly", "info", "--installed", "tern")
+    check(
+        re.search(
+            r"^From repo(?:sitory)?\s*:\s*" + re.escape(repository()) + r"\s*$",
+            origin,
+            re.MULTILINE | re.IGNORECASE,
+        ),
+        "Unexpected repository of origin",
+    )
+    files = list(Path("/var/cache").rglob(TARGET_RPM))
+    check(len(files) == 1, "Cannot verify the exact RPM downloaded by DNF")
+    fpr = verify_signature(files[0], "/tmp/project.gpg")
+    check(not PLAN["key"] or fpr == PLAN["key"], "Untrusted project key")
+    requirements = run("rpm", "-q", "--requires", "tern").splitlines()
+    check(
+        not any(
+            re.search("epel|webkit|wpe", requirement, re.IGNORECASE) for requirement in requirements
+        ),
+        "Unexpected generated library or repository dependency",
+    )
+    for desktop in ("so.stencil.tern", "so.stencil.tern.url"):
+        run("desktop-file-validate", "/usr/share/applications/" + desktop + ".desktop")
+    check(
+        len(list(Path("/usr/share/icons/hicolor").glob("*/apps/so.stencil.tern.png"))) == 8,
+        "Missing application icons",
+    )
+    audit()
+    print(f"{actual} signature OK, from {repository()}, desktop validated, core requirements verified")
+    print("RPM requires " + ", ".join(sorted(requirements)), flush=True)
+
+
+def binary_digest():
+    with Path("/usr/bin/tern").open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def exercise(gui=True):
+    env = [
+        "runuser",
+        "-u",
+        USER,
+        "--",
+        "env",
+        "HOME=" + str(HOME),
+        "XDG_RUNTIME_DIR=/exchange/wayland",
+        "WAYLAND_DISPLAY=wayland-rpm",
+    ]
+    before = binary_digest()
+    subprocess.run(
+        [
+            *env,
+            "python3",
+            "-B",
+            "/check/smoke.py",
+            "/usr/bin/tern",
+            PLAN["version"],
+            PLAN["upstream_commit"],
+            ARCH,
+        ],
+        check=True,
+        timeout=120,
+    )
+    if gui:
+        subprocess.run([*env, "python3", "-B", "/check/desktop.py"], check=True, timeout=180)
+    check(
+        before == binary_digest(),
+        "Managed binary changed on launch",
+    )
+    check(SENTINEL.read_text().strip() == "keep me", "Lost user data")
+    audit()
+
+
+def upgrade():
+    previous = WORK / "lower.rpm"
+    fingerprint = verify_signature(previous, WORK / "lower.asc")
+    check(fingerprint != PLAN["key"], "Test key collision")
+    run("rpmkeys", "--import", WORK / "lower.asc")
+    dnf("downgrade", str(previous))
+    check(run("rpm", "-q", "--qf", "%{RELEASE}", "tern") == "0.1.test", "Lower revision missing")
+    check(run("rpm", "-q", "--qf", "%{VERSION}", "tern") == PLAN["version"], "Changed test version")
+    check(SENTINEL.read_text().strip() == "keep me", "Lost data at lower revision")
+    dnf("clean", "packages")
+    dnf("upgrade", "tern")
+    verify_installed()
+    print("DNF upgrade from signed local Release 0.1.test passed")
+
+
+def remove():
+    dnf("remove", "tern")
+    check(not run("rpm", "-qa", "tern"), "Package still installed")
+    for path in [
+        "/usr/bin/tern",
+        "/usr/share/applications/so.stencil.tern.desktop",
+        "/usr/share/applications/so.stencil.tern.url.desktop",
+    ]:
+        check(not os.path.lexists(path), f"Removal left {path}")
+    check(not list(Path("/usr/share/icons/hicolor").glob("*/apps/so.stencil.tern.png")), "Stale icons")
+    check(SENTINEL.read_text().strip() == "keep me", "Uninstall deleted user data")
+    print("Removal and user-data preservation passed")
+
+
+if __name__ == "__main__":
+    {
+        "prepare": prepare,
+        "exercise": exercise,
+        "upgrade": upgrade,
+        "smoke": lambda: exercise(False),
+        "remove": remove,
+    }[sys.argv[1]]()

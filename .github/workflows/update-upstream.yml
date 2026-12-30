@@ -1,0 +1,142 @@
+name: Package stable upstream releases
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  contents: read
+
+env:
+  UPSTREAM: stencil-hq/tern
+  UPSTREAM_MODE: releases
+  COPR_TRIGGER: create
+  PYTHONDONTWRITEBYTECODE: '1'
+
+concurrency:
+  group: update-upstream
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: >-
+      github.repository == 'gprocunier/tern-rpm' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      base: ${{ steps.plan.outputs.base }}
+      tree: ${{ steps.plan.outputs.tree }}
+      date: ${{ steps.plan.outputs.date }}
+      missing: ${{ steps.plan.outputs.missing }}
+      maintenance: ${{ steps.plan.outputs.maintenance }}
+      upstream_sha256: ${{ steps.plan.outputs.upstream_sha256 }}
+      linux_sha256: ${{ steps.plan.outputs.linux_sha256 }}
+      rust_date: ${{ steps.plan.outputs.rust_date }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run offline release and recovery tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Resolve upstream and verify signed release, key and source pins
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update-upstream.py
+
+      - name: Build and test the common source RPM in Fedora
+        if: steps.plan.outputs.missing == 'true'
+        run: |
+          docker run --rm -v "$PWD:/pkg:ro" -w /pkg registry.fedoraproject.org/fedora:45 bash -ec '
+            dnf -qy --setopt=install_weak_deps=False install \
+              make python3 openssl gnupg2 git-core gzip xz zstd patch tar \
+              findutils rpm-build rpmlint desktop-file-utils cpio diffutils
+            bash scripts/check-candidate.sh
+          '
+
+      - name: Check staged tree after tests
+        env:
+          TEST_TREE: ${{ steps.plan.outputs.tree }}
+        run: |
+          git diff --exit-code --quiet
+          test "$(git write-tree)" = "$TEST_TREE"
+
+  publish:
+    needs: candidate
+    if: needs.candidate.outputs.missing == 'true' || needs.candidate.outputs.maintenance == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    outputs:
+      commit: ${{ steps.release.outputs.packaging_commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Recheck main, reconstruct only approved pins and atomically publish the tested tree
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_TREE: ${{ needs.candidate.outputs.tree }}
+          TEST_BASE: ${{ needs.candidate.outputs.base }}
+          TEST_TAG: ${{ needs.candidate.outputs.tag }}
+          TEST_DATE: ${{ needs.candidate.outputs.date }}
+          TEST_UPSTREAM_SHA256: ${{ needs.candidate.outputs.upstream_sha256 }}
+          TEST_LINUX_SHA256: ${{ needs.candidate.outputs.linux_sha256 }}
+          TEST_RUST_DATE: ${{ needs.candidate.outputs.rust_date }}
+        run: python3 scripts/update-upstream.py --publish
+
+  monitor:
+    needs: [candidate, publish]
+    if: >-
+      !cancelled() && needs.candidate.result == 'success' &&
+      (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 335
+    outputs:
+      matrix: ${{ steps.builds.outputs.matrix }}
+      checkout: ${{ steps.builds.outputs.checkout }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reconcile the release even when upstream is unchanged
+        id: builds
+        env:
+          TAG: ${{ needs.candidate.outputs.tag }}
+          PACKAGING_COMMIT: ${{ needs.publish.outputs.commit }}
+        run: |
+          echo "checkout=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python3 -u scripts/reconcile.py "$TAG" --wait 19200
+
+  verify:
+    name: Verify ${{ matrix.target }}
+    needs: monitor
+    if: "!cancelled() && needs.monitor.result == 'success'"
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.monitor.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.monitor.outputs.checkout }}
+          persist-credentials: false
+      - name: Check logs, RPM signature, fresh DNF install, PTY, Wayland, upgrade and removal
+        env:
+          TARGET: ${{ matrix.target }}
+          BUILD_ID: ${{ matrix.id }}
+          BUILD_STATE: ${{ matrix.state }}
+          EXPECTED_VERSION: ${{ matrix.version }}
+          EXPECTED_COMMIT: ${{ matrix.commit }}
+        run: tests/verify-target.sh

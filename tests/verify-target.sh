@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Controller on a native runner. The target has no access to the Docker socket,
+# the repository, a GitHub token, VORPAL's HOME, or COPR credentials.
+set -euo pipefail
+: "${TARGET:?}" "${BUILD_ID:?}" "${BUILD_STATE:?}" "${EXPECTED_VERSION:?}" "${EXPECTED_COMMIT:?}"
+engine=${ENGINE:-docker}
+arch=${TARGET##*-}
+[[ $(uname -m) == "$arch" ]] || { echo 'Use a matching native runner.' >&2; exit 1; }
+work=$(mktemp -d)
+label="tern-check-$$-${RANDOM}"
+side="$label-weston"
+helper="$label-helper"
+volume="$label-vol"
+cleanup() {
+    "$engine" rm -f "$label" "$side" >/dev/null 2>&1 || true
+    "$engine" volume rm "$volume" >/dev/null 2>&1 || true
+    "$engine" image rm "$helper" >/dev/null 2>&1 || true
+    rm -rf -- "$work"
+}
+trap cleanup EXIT
+python3 -B scripts/evidence.py "$work/plan.json"
+ubi=0
+repos=
+plugin=dnf-plugins-core
+case $TARGET in
+    fedora-*)
+        release=${TARGET#fedora-}
+        image=registry.fedoraproject.org/fedora:${release%-*}
+        plugin=dnf5-plugins ;;
+    centos-stream-10-*)
+        image=quay.io/centos/centos:stream10
+        repos=baseos,appstream ;;
+    rhel-10-*)
+        if [[ -n ${RHEL_TEST_IMAGE:-} ]]; then
+            image="$RHEL_TEST_IMAGE"
+            repos="rhel-10-for-$arch-baseos-rpms,rhel-10-for-$arch-appstream-rpms"
+        else
+            image=registry.access.redhat.com/ubi10/ubi:latest
+            repos="ubi-10-for-$arch-baseos-rpms,ubi-10-for-$arch-appstream-rpms"
+            ubi=1
+            echo "::warning::Testing the $TARGET RPM in UBI 10. Full RHEL runtime verification is open."
+        fi ;;
+    *) echo "Unknown target" >&2; exit 1 ;;
+esac
+"$engine" volume create "$volume" >/dev/null
+"$engine" run --pull=always -d --name "$label" --user 0:0 \
+    -v "$volume:/exchange:z" -e BASE_REPOS="$repos" -e UBI_ONLY="$ubi" \
+    "$image" sleep infinity >/dev/null
+inside() { "$engine" exec "$label" "$@"; }
+# The target container expands these variables.
+# shellcheck disable=SC2016
+inside bash -ec '
+    args=()
+    if [[ -n $BASE_REPOS ]]; then args+=("--disablerepo=*" "--enablerepo=$BASE_REPOS"); fi
+    dnf -q -y "${args[@]}" --setopt=install_weak_deps=False --setopt=gpgcheck=True \
+        install "$1" python3 rpm gnupg2 shadow-utils desktop-file-utils util-linux
+    mkdir -p /check /exchange/wayland
+    chmod 1777 /exchange
+    chown 1000:1000 /exchange/wayland
+    chmod 0700 /exchange/wayland
+' _ "$plugin"
+"$engine" cp "$work/plan.json" "$label:/exchange/plan.json"
+for f in scripts/smoke.py tests/{runtime,desktop}.py; do
+    "$engine" cp "$f" "$label:/check/${f##*/}"
+done
+test_phase() { inside python3 -B /check/runtime.py "$1"; }
+test_phase prepare
+"$engine" build --quiet -t "$helper" - < tests/Helperfile
+"$engine" run -d --name "$side" --network=none --user 1000:1000 \
+    -v "$volume:/exchange:z" -e XDG_RUNTIME_DIR=/exchange/wayland "$helper" \
+    weston --backend=headless --renderer=pixman --shell=kiosk-shell.so \
+    --width=1360 --height=856 --socket=wayland-rpm --idle-time=0 >/dev/null
+inside bash -ec '
+    for i in {1..100}; do
+        if [[ -S /exchange/wayland/wayland-rpm ]]; then exit 0; fi
+        sleep 0.1
+    done
+    exit 1
+'
+test_phase exercise
+"$engine" cp tests/lower.sh "$side:/tmp/lower.sh"
+"$engine" exec "$side" bash /tmp/lower.sh "$EXPECTED_VERSION"
+test_phase upgrade
+test_phase smoke
+test_phase remove
+python3 - "$work/plan.json" "$image" "$ubi" <<'PY'
+import json, os, sys
+from pathlib import Path
+plan=json.loads(Path(sys.argv[1]).read_text())
+name, url, nevra = (plan[k] for k in ("target","url","nevra"))
+message=f"### [{name}]({url})\n\n`{nevra}` on `{sys.argv[2]}`\n\n"
+message+=f"Build repositories — {plan['policy']}. No EPEL, WPE or WebKit in core tests.\n\n"
+message+="Passed RPM signing key, DNF origin, fresh install, CLI, shell, reconnect, desktop, Weston software rendering, signed lower-revision upgrade, removal and user data checks.\n"
+if sys.argv[3]=="1":
+    message+="\n**UBI only. Full RHEL runtime verification is open.**\n"
+print(message)
+if "GITHUB_STEP_SUMMARY" in os.environ:
+    with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f: f.write(message)
+PY
+if [[ $ubi == 1 ]]; then
+    echo "::error::Full RHEL 10 validation still requires a matching entitled runtime ($TARGET). UBI checks passed."
+    exit 2
+fi

@@ -1,0 +1,4 @@
+FROM registry.fedoraproject.org/fedora:45
+RUN dnf -y --setopt=install_weak_deps=False install weston mesa-dri-drivers mesa-libEGL libglvnd-gles dbus-daemon shadow-utils rpm-build rpm-sign gnupg2 binutils && dnf clean all
+RUN useradd -m -u 1000 terncheck
+USER terncheck

@@ -52,13 +52,15 @@ Requires:       hicolor-icon-theme
 Requires:       libglvnd-egl
 Requires:       libwayland-client
 Requires:       libwayland-cursor
+Requires:       libwayland-egl
 Requires:       libxcb
 Requires:       libxkbcommon
+Requires:       mesa-dri-drivers
+Requires:       mesa-libEGL
 Requires:       vulkan-loader
 Requires:       xkeyboard-config
 Recommends:     libglvnd-gles
 Recommends:     libxkbcommon-x11
-Recommends:     mesa-dri-drivers
 Recommends:     xdg-utils
 
 %description
