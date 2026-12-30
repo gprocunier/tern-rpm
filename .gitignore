@@ -1,0 +1,12 @@
+/dist/
+/rpmbuild/
+*.rpm
+*.tar
+*.tar.*
+*.log
+*.pyc
+__pycache__/
+.ruff_cache/
+.venv/
+*.orig
+*.rej
