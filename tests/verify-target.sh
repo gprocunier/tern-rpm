@@ -38,7 +38,7 @@ case $TARGET in
             image=registry.access.redhat.com/ubi10/ubi:latest
             repos="ubi-10-for-$arch-baseos-rpms,ubi-10-for-$arch-appstream-rpms"
             ubi=1
-            echo "::warning::Testing the $TARGET RPM in UBI 10. Full RHEL runtime verification is open."
+            echo "::warning::Testing $TARGET in UBI 10. Full RHEL DNF lifecycle checks remain open."
         fi ;;
     *) echo "Unknown target" >&2; exit 1 ;;
 esac
@@ -100,13 +100,15 @@ message=f"### [{name}]({url})\n\n`{nevra}` on `{sys.argv[2]}`\n\n"
 message+=f"Build repositories — {plan['policy']}. No EPEL, WPE or WebKit in core tests.\n\n"
 message+="Passed RPM signing key, DNF origin, fresh install, CLI, shell, reconnect, desktop, Weston software rendering, signed lower-revision upgrade, removal and user data checks.\n"
 message+="\nA second clean root passed installation with default weak dependencies, a current-version upgrade, removal and repository disablement.\n"
+if check := plan.get("installed_test"):
+    message+=f"\n[Native RHEL Mock test]({check['url']}) matched the signed header and passed the parent-repo installation, nine loader checks, PTY and Mutter Wayland reattachment.\n"
 if sys.argv[3]=="1":
-    message+="\n**UBI only. Full RHEL runtime verification is open.**\n"
+    message+="\n**Direct DNF plugin, upgrade and removal tested only in UBI. These full RHEL checks remain open.**\n"
 print(message)
 if "GITHUB_STEP_SUMMARY" in os.environ:
     with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f: f.write(message)
 PY
 if [[ $ubi == 1 ]]; then
-    echo "::error::Full RHEL 10 validation still requires a matching entitled runtime ($TARGET). UBI checks passed."
+    echo "::error::Full RHEL 10 DNF plugin, upgrade and removal need an entitled test root ($TARGET). UBI checks passed."
     exit 2
 fi

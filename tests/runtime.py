@@ -259,6 +259,10 @@ def verify_installed():
     print(f"DNF download matches COPR build {PLAN['build']} SHA-256 {digest}", flush=True)
     fpr = verify_signature(files[0], "/tmp/project.gpg")
     check(fpr == PLAN["key"], "Untrusted project key")
+    if native := PLAN.get("installed_test"):
+        header = run("rpm", "-q", "--qf", "%{SHA256HEADER}", "tern")
+        check(header == native["header"], "Signed DNF package differs from the native RHEL install")
+        print(f"DNF signed header matches native RHEL installation {header}", flush=True)
     requirements = run("rpm", "-q", "--requires", "tern").splitlines()
     check(
         not any(

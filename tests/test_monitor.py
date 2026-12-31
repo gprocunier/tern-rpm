@@ -180,6 +180,17 @@ class Reconciliation(unittest.TestCase):
         tag = "tern-" + PINS["version"] + "-" + PINS["release"]
         commit = "f" * 40
         jobs = [{"id": num, "state": "pending", "chroots": TARGETS} for num in (8, 7, 6)]
+        # Subproject tests can enter the queue without source metadata. They
+        # must never count as an in-flight release or a reason to retry Tern.
+        jobs.insert(
+            0,
+            {
+                "id": 9,
+                "state": "pending",
+                "chroots": TARGETS[-2:],
+                "project_dirname": "tern:custom:installed-7",
+            },
+        )
 
         def api(path, **params):
             return {"items": jobs if path == "build/list" else []}

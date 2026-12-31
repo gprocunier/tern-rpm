@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from copr_state import RESULTS, artifact, build_url, release_files, targets, verify_logs
+from installed_evidence import lookup
 from trust import ROOT, pins, require
 
 
@@ -38,6 +39,7 @@ def main():
             nevra = artifact(bid, target, data)
             policy = verify_logs(bid, target, data)
             files = release_files(bid, target, nevra)
+            installed_test = lookup(target, bid, data, nevra)
             break
         except (KeyError, RuntimeError, ValueError) as exc:
             if attempt == 5 or "EPEL" in str(exc):
@@ -53,6 +55,7 @@ def main():
         nevra=nevra,
         build=bid,
         key=fingerprint,
+        installed_test=installed_test,
         policy=policy,
         results=RESULTS,
         url=build_url(bid),

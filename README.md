@@ -4,7 +4,7 @@
 
 Check [COPR builds](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/builds/) and [per-target verification](https://github.com/gprocunier/tern-rpm/actions/workflows/update-upstream.yml) before installing. A successful build alone says nothing about the DNF transaction. [targets.txt](targets.txt) is the authoritative list. The workflow derives its matrix from this file and compares it to the [project](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/).
 
-The [1.0.7-1 verification report](docs/verification-1.0.7-1.md) links the eight native builds, RPMs, checksums and installation tests. Both RHEL 10 RPMs passed the runtime suite in UBI 10. Full RHEL runtime checks remain open.
+The [1.0.7-1 verification report](docs/verification-1.0.7-1.md) links the eight native builds, RPMs, checksums and installation tests. [Native RHEL 10 tests](docs/verification-1.0.7-1.md#native-rhel-installation) passed on both architectures, including installed-package checks, interactive shells and Wayland. Direct COPR plugin use, upgrades and removal on RHEL still need an entitled environment. Those operations passed in UBI 10.
 
 ## Installation
 
@@ -78,7 +78,7 @@ Each job uses two independent containers made from the same freshly pulled image
 
 Upgrade coverage uses an unpublished, locally signed lower `Release: 0.1.test` of the same executable, made in a disposable offline helper, followed by a normal DNF upgrade from COPR. The fixture retains the verified RPM’s Vendor field so Rawhide’s vendor policy applies to an ordinary same-vendor upgrade. Its packager and temporary signing key identify the fixture as a local test. The test verifies revision replacement, signatures and user data preservation. It does not exercise configuration migration between two upstream versions. No test package or test signing key is published.
 
-The RHEL COPR builds run in the selected RHEL chroots. Hosted runtime checks use UBI 10 when no entitled RHEL image is available. **UBI results are explicitly marked incomplete for full RHEL**. To complete runtime checks, use an authorized native environment on each architecture with an entitled image and the corresponding RHEL BaseOS and AppStream repositories. Keep subscription material out of this repository and public jobs.
+The RHEL COPR builds run in the selected RHEL chroots. The [installed tests](tests/installed/) can also load the signed release in fresh native RHEL roots after publication. The monitor checks results from the exact parent build and compares the installed RPM header with the one DNF downloaded. Hosted lifecycle checks use UBI 10 in the absence of an entitled RHEL image. **UBI results stay incomplete for the full RHEL lifecycle.** To complete those operations, use an authorized native environment on each architecture with an entitled image and the corresponding RHEL BaseOS and AppStream repositories. Keep subscription material out of this repository and public jobs.
 
 ## Local development
 
@@ -147,3 +147,24 @@ git switch main
 ```
 
 Do not retry a deterministic build failure unchanged. Correct the packaging and bump Release for all targets. For a verification-only failure, repair the test environment and dispatch again. A current release with a matching tag triggers no additional build.
+
+### Additional RHEL installation test on COPR
+
+[COPR subprojects](https://docs.copr.fedorainfracloud.org/user_documentation.html#subprojects) can use packages from the main project while keeping their output separate. The small `tern-installed-tests` SRPM includes source and signed-package metadata. It depends on the exact Tern release from the parent project. Its offline tests run as the unprivileged Mock build user. The project does not publish this auxiliary package to Tern users.
+
+The first release used [test build 11623546](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11623546/). To run this additional test for another release from an authenticated workstation, first verify that both RHEL chroots succeeded in the same parent build and have no matching test running or completed. Set `parent` to that release build ID. The example ID is already tested, so do not resubmit it.
+
+```bash
+: "${parent:?Set parent to the new release build ID}"
+out=$(mktemp -d)
+python3 -B tests/installed/make-srpm.py "$out"
+chroots=()
+while read -r chroot; do
+    if [[ $chroot == rhel-10-* ]]; then chroots+=(-r "$chroot"); fi
+done < targets.txt
+copr-cli build "greg-at-redhat/tern:custom:installed-$parent" --enable-net off \
+  "${chroots[@]}" --nowait "$out"/*.src.rpm
+copr-cli watch-build TEST_BUILD_ID
+```
+
+The normal release, native source builds, in-build tests and eight hosted verification jobs run unattended. Submitting this extra isolated test needs local COPR credentials. Subsequent checks automatically read the matching public results. No extra Git tag or webhook is involved.

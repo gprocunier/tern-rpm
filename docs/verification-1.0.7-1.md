@@ -1,6 +1,6 @@
 # Tern 1.0.7-1 verification
 
-**31 December 2026 UTC** · [Build 11623317](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11623317/) succeeded in all eight native COPR chroots. The six Fedora and CentOS Stream installation jobs passed. Both RHEL packages passed the runtime suite in UBI 10. **Full RHEL 10 installation and runtime verification remains open on both architectures.**
+**31 December 2026 UTC** · [Build 11623317](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11623317/) succeeded in all eight native COPR chroots. Both RHEL packages also passed [installed runtime tests](#native-rhel-installation) in fresh RHEL 10 Mock roots. COPR plugin enablement, upgrade and removal passed in Fedora, CentOS Stream and UBI. **Those lifecycle operations on full RHEL remain open on both architectures.**
 
 ## Release history
 
@@ -32,9 +32,24 @@ Each chroot link opens its compressed native build log. Each package link points
 - All four x86_64 runtime images also passed fresh rootless Podman tests with default weak dependencies, including enable, install, a current-version upgrade check, removal and disabling the repository. The RHEL package again ran in UBI. No test changed a host repository.
 - For recovery, the dry run and the authenticated command's no-op path both saw all eight successes and submitted nothing. Offline fixtures tested queue changes, failed targets and a missing delivery. No live retry was necessary.
 
+## Native RHEL installation
+
+The [companion test source](https://github.com/gprocunier/tern-rpm/tree/2d331e3753dd60ea17889cb8cc7b40ae7d9c7375/tests/installed) went to the isolated `tern:custom:installed-11623317` subproject. [Test build 11623546](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11623546/) used the already published Tern package as an exact build requirement. The Tern repository still has a single release build. There is no new Tern version or tag.
+
+In fresh RHEL 10.3 chroots, Mock used DNF to install the appropriate `tern-1.0.7-1.el10` from the parent `copr_base` repository. Each transaction contained just that package from COPR. Every other package, including the Mutter and D-Bus test tools, came from BaseOS or AppStream. The results below cover the two actual RHEL installations.
+
+| Chroot and native log | Installed header SHA-256 | CLI and PTY | Dynamic libraries | Wayland reattach |
+| --- | --- | --- | --- | --- |
+| [rhel-10-x86_64](https://download.copr.fedorainfracloud.org/results/greg-at-redhat/tern:custom:installed-11623317/rhel-10-x86_64/11623546-tern-installed-tests/builder-live.log.gz) | `df269a67cc149a103a41a4f8ac09d73996c9be78b9bfe4faf08f472849984940` | Pass | 9 of 9 | Mutter passed |
+| [rhel-10-aarch64](https://download.copr.fedorainfracloud.org/results/greg-at-redhat/tern:custom:installed-11623317/rhel-10-aarch64/11623546-tern-installed-tests/builder-live.log.gz) | `e8da73558418639568acb58f9cfeef92dbc6fe13a21237deae6af5872918ab1c` | Pass | 9 of 9 | Mutter passed |
+
+Before submission the signed packages were verified against the pinned project key in an isolated RPM database. On each builder, the installed header and signature matched the preverified package. Both passed `rpm -V` before and after launch, ELF architecture and commit checks, desktop validation, shell output, detach and reattach, and two graphical launches under a private headless Mutter session with software rendering. The tests ran offline as UID 1000. WPE and WebKitGTK were absent. The session did not require host locale or color management services.
+
+Mock performed the installation before running the tests. Its unprivileged builder cannot run a system-wide DNF upgrade or removal. The hosted UBI tests cover the explicit COPR plugin and those lifecycle steps. No claim is made that the corresponding commands were run on registered RHEL hosts.
+
 ## Enterprise Linux dependencies
 
-Build logs show BaseOS and AppStream. CRB or CodeReady Builder appeared in metadata, with no package transactions from those repositories. There was no EPEL use. Each Stream 10 runtime installed 14 new dependencies from BaseOS and 24 from AppStream. Each UBI 10 runtime installed 8 from UBI BaseOS and 25 from UBI AppStream. These counts exclude Tern and test tools. The transaction audit allowed only the two selected repositories and the project itself. Full RHEL transactions require [entitled workers](../README.md#local-development).
+Build logs show BaseOS and AppStream. CRB or CodeReady Builder appeared in metadata, with no package transactions from those repositories. There was no EPEL use. Each minimal Stream 10 runtime installed 14 new dependencies from BaseOS and 24 from AppStream. Each minimal UBI 10 runtime installed 8 from UBI BaseOS and 25 from UBI AppStream. These counts exclude Tern and test tools. The transaction audit allowed only the two selected repositories and the project itself. The remaining RHEL lifecycle tests require [entitled workers](../README.md#local-development).
 
 ## Default DNF transactions
 
