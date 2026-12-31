@@ -29,7 +29,7 @@ sudo dnf copr enable greg-at-redhat/tern "centos-stream-10-$(uname -m)"
 sudo dnf copr enable greg-at-redhat/tern "rhel-10-$(uname -m)"
 ```
 
-For example, on RHEL 10 aarch64 the explicit command is `sudo dnf copr enable greg-at-redhat/tern rhel-10-aarch64`. Check the proposed repository, the [project signing key](https://download.copr.fedorainfracloud.org/results/greg-at-redhat/tern/pubkey.gpg) and the transaction. The repository base is `https://download.copr.fedorainfracloud.org/results/greg-at-redhat/tern/CHROOT/` with your exact chroot substituted. Leave signature checks enabled.
+For example, on RHEL 10 aarch64 the explicit command is `sudo dnf copr enable greg-at-redhat/tern rhel-10-aarch64`. Check the proposed repository, the [project signing key](https://download.copr.fedorainfracloud.org/results/greg-at-redhat/tern/pubkey.gpg) and the transaction. The repository base is `https://download.copr.fedorainfracloud.org/results/greg-at-redhat/tern/CHROOT/` with your exact chroot substituted. Leave signature checks enabled. Compare the full fingerprint with the [pinned key](tests/project-key.fingerprint) before accepting it. This project uses `887DDECF97EEE3AAA8609E8B4129ED104A382C0F`.
 
 ```bash
 sudo dnf install tern
@@ -68,7 +68,9 @@ The [COPR eligibility rules](https://docs.copr.fedorainfracloud.org/user_documen
 
 `%check` runs the downstream conversion test, the upstream `stencil-term` library tests, desktop validation and an unprivileged shell and session test before the native build can pass. Version 1.0.7 omits `screen-tss5.bin` and `history-tsh3.bin` from the repository. [The fixture guard](packaging/test-fixtures.sh) excludes exactly the three tests in that unchanged legacy snapshot module only while both fixtures are missing. A partial fixture set or unreviewed module change fails. Both files restore full coverage. The Bash alias test clears the distro's extra prompt hook in the test fixture. It retains the original hostile alias assertions.
 
-The verification matrix uses separate native Linux x86_64 and Arm64 runners. Each job checks the build ID, tag, target state, RPM metadata and build logs, then starts a fresh image, explicitly selects the chroot and checks the COPR key, signature, DNF origin of Tern and every new EL dependency, NEVRA, ELF machine, full commit, desktop entries and runtime dependencies. An unprivileged test user starts a shell, detaches and reconnects to the same process. A separate Weston compositor tests two actual graphical launches, including reattachment. These checks use software rendering. They do not exercise KDE, a physical GPU or optional browser engines.
+The verification matrix uses separate native Linux x86_64 and Arm64 runners. Each job checks the build ID, tag, target state, RPM metadata and full build logs (including the native compiler, locked offline flags, release commit and tests), then starts a fresh image, explicitly selects the chroot and checks the COPR key, signature, DNF origin of Tern and every new EL dependency, NEVRA, ELF machine, full commit, desktop entries and runtime dependencies. An unprivileged test user starts a shell, detaches and reconnects to the same process. A separate Weston compositor tests two actual graphical launches, including reattachment. These checks use software rendering. They do not exercise KDE, a physical GPU or optional browser engines.
+
+The `make_srpm` results can put only the local `rpmbuild -bs` step in `build.log.gz`. Verification reads `builder-live.log.gz` and `root.log.gz` together for the source and binary steps. DNF metadata may refer to a Pulp `Packages/t/` path or a per-build directory. The verifier checks the exact location for the selected chroot and compares the SHA-256 of the file fetched by DNF with the signed artifact in the specific build directory. Neither the downloaded reference file nor cached RPMs are passed to the clean root.
 
 Upgrade coverage uses an unpublished, locally signed lower `Release: 0.1.test` of the same executable, made in a disposable offline helper, followed by a normal DNF upgrade from COPR. It verifies revision replacement, signatures and user data preservation. It does not exercise configuration migration between two upstream versions. No test package or test signing key is published.
 
@@ -100,6 +102,20 @@ mock -r "fedora-45-$(uname -m)" --rebuild "$out"/*.src.rpm
 
 The test fixtures live in `tests/fixtures/`, desktop and source adjustments in `packaging/` and signature material in `verification/`. Generated archives, working roots and RPMs stay outside Git.
 
+The local linter reports no binary errors. Source0 through Source2 are generated files. The URL warnings refer to those local names and may appear twice when linting both the spec and SRPM. The normalized Linux tar stays uncompressed for a stable hash inside the compressed SRPM. The vendor tar uses Zstandard, which this rpmlint version flags as an inconsistent extension. The Fedora preflight installs glibc-langpack-en so that rpm can set its locale. No warnings are suppressed.
+
+To repeat one target’s verification from a clean checkout of `main` with the relevant Git tags, use a native machine with Podman (or set `ENGINE=docker`). The command resolves the build ID from the tagged commit. It never submits a build.
+
+```bash
+git fetch origin main --tags
+tag=$(python3 scripts/update-upstream.py --current-tag)
+ENGINE=podman python3 scripts/reconcile.py "$tag" --verify fedora-45-x86_64
+```
+
+Substitute any active chroot matching the machine’s architecture. A RHEL target runs UBI 10 by default and returns status 2 after successful UBI tests to keep the missing RHEL result visible. For full verification on an authorized RHEL worker, set `RHEL_TEST_IMAGE` to a pullable full RHEL 10 image with access to the matching RHEL 10 BaseOS and AppStream repos. Then run the command above with `--verify "rhel-10-$(uname -m)"`. Never place subscription data in a public image, workflow or Git checkout.
+
+Optional development checks with Ruff, ShellCheck and actionlint are `ruff check scripts tests`, `ruff format --check scripts tests`, `shellcheck -x scripts/*.sh tests/*.sh packaging/*.sh` and `actionlint .github/workflows/update-upstream.yml`.
+
 ## Release and recovery
 
 [GitHub Actions](.github/workflows/update-upstream.yml) checks at **00:23, 06:23, 12:23 and 18:23 UTC** (`23 */6 * * *`). [GitHub may delay scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Manual dispatch uses the same serialized workflow on `main`. A scheduled check after 45 days without commits can create an empty maintenance commit without triggering an RPM rebuild.
@@ -115,14 +131,14 @@ Read-only discovery and preflight jobs test the candidate before a small write j
 
 For an upstream update the numeric release resets to 1. For a packaging correction increment the numeric release in `tern.spec` and add a matching changelog entry. Commit on `main`, then dispatch. Keep existing tags immutable. The monitor also runs when no tag was needed. If candidate preparation fails, it independently reconciles the existing tag on main and keeps the candidate error visible. It checks pending jobs before deciding an event is missing, waits for metadata propagation and revalidates all targets. Inspect individual matrix logs for partial publication.
 
-For a transient build failure or missed delivery, use an authenticated workstation with `gh`, `copr-cli` and `python3-copr`. Inspect the original source and chroot logs and confirm the tag still points at the intended packaging commit. The first command below only shows the proposed recovery. The second rechecks the queue and submits only explicitly selected, missing or failed targets pinned to the tag's commit.
+For a transient build failure or missed delivery, use an authenticated workstation with `gh`, `copr-cli` and `python3-copr`. Inspect the original source and chroot logs and confirm the tag still points at the intended packaging commit. For missing deliveries, wait at least ten minutes for the queue to settle. The first recovery command below only shows the proposed submission. The second rechecks the queue and submits only explicitly selected, missing or failed targets pinned to the tag's commit.
 
 ```bash
 git fetch origin main --tags
 tag=tern-1.0.7-1  # substitute the affected immutable tag
 git switch --detach "$tag"
 python3 scripts/reconcile.py "$tag" --retry fedora-rawhide-aarch64
-python3 scripts/reconcile.py "$tag" --retry fedora-rawhide-aarch64 --execute
+python3 scripts/reconcile.py "$tag" --wait 600 --retry fedora-rawhide-aarch64 --execute
 git switch main
 ```
 

@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from copr_state import RESULTS, artifact, build_url, targets, verify_logs
+from copr_state import RESULTS, artifact, build_url, release_files, targets, verify_logs
 from trust import ROOT, pins, require
 
 
@@ -36,24 +36,19 @@ def main():
     for attempt in range(6):
         try:
             nevra = artifact(bid, target, data)
-            policy = verify_logs(bid, target)
+            policy = verify_logs(bid, target, data)
+            files = release_files(bid, target, nevra)
             break
         except (KeyError, RuntimeError, ValueError) as exc:
             if attempt == 5 or "EPEL" in str(exc):
                 raise
             print(f"Waiting for published packages and logs at {build_url(bid)}", flush=True)
             time.sleep(30)
-    key_file = ROOT / "tests/project-key.fingerprint"
-    fingerprint = key_file.read_text().strip() if key_file.exists() else ""
-    if not fingerprint:
-        require(
-            (data["version"], data["release"]) == ("1.0.7", "1"),
-            "Pin the first project signing fingerprint before subsequent releases",
-        )
-    else:
-        require(re.fullmatch("[0-9A-F]{40,64}", fingerprint), "Invalid fingerprint")
+    fingerprint = (ROOT / "tests/project-key.fingerprint").read_text().strip()
+    require(re.fullmatch("(?:[0-9A-F]{40}|[0-9A-F]{64})", fingerprint), "Invalid fingerprint")
     plan = dict(
         data,
+        **files,
         target=target,
         nevra=nevra,
         build=bid,

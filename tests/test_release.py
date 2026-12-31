@@ -9,7 +9,8 @@ import sys
 import tarfile
 import tempfile
 import unittest
-from contextlib import chdir
+from contextlib import chdir, redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
@@ -248,9 +249,12 @@ class LocalPublication(unittest.TestCase):
                     self.assertEqual(local_git("tag", "-l"), "tern-1.0.6-4")
                     local_git("restore", "--staged", "--worktree", "--", ".")
                     os.environ["TEST_TREE"] = plan["tree"]
-                    updater.publish()
+                    # Keep fixture tags out of the real release log.
+                    with redirect_stdout(StringIO()) as simulated:
+                        updater.publish()
                     self.assertEqual(fetch.call_count, 1, "writer must not fetch source archives")
                     tagged = local_git("rev-parse", "tern-1.0.7-1")
+                    self.assertIn(f"Published tern-1.0.7-1 at {tagged}", simulated.getvalue())
                     self.assertEqual(updater.current_tag(), "tern-1.0.7-1")
                     self.assertEqual(local_git("rev-parse", "HEAD"), tagged)
                     os.environ["GITHUB_SHA"] = tagged

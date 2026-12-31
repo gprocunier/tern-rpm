@@ -28,7 +28,6 @@ PROJECT = "greg-at-redhat/tern"
 BASE = PLAN["results"] + TARGET + "/"
 KEY = PLAN["results"] + "pubkey.gpg"
 TARGET_RPM = PLAN["nevra"] + ".rpm"
-PROJECT_RPM = BASE + f"{PLAN['build']:08d}-tern/" + TARGET_RPM
 DISTRIBUTION = platform.freedesktop_os_release()
 IS_UBI = os.getenv("UBI_ONLY") == "1"
 REPOS = os.environ.get("BASE_REPOS", "")
@@ -189,12 +188,12 @@ def prepare():
     print(f"Enabled {repo} at {BASE} on {DISTRIBUTION['PRETTY_NAME']}, UBI={IS_UBI}", flush=True)
     audit()
     keyfile = Path("/tmp/project.gpg")
-    # An explicit URL check prevents a successful install from an older build
-    # or an identically named package in a different repository.
+    # COPR can serve the repository through Pulp or a direct build tree.
+    # Match its exact URL and then compare DNF's file to the build-specific digest.
     for attempt in range(16):
         try:
             choices = dnf("--refresh", "repoquery", "--available", "--location", "tern", only=True)
-            if PROJECT_RPM in choices.splitlines():
+            if set(PLAN["locations"]).intersection(choices.splitlines()):
                 with urlopen(KEY, timeout=40) as response:
                     check(response.url == KEY, "Signing key redirect")
                     keyfile.write_bytes(response.read(65536))
@@ -202,14 +201,14 @@ def prepare():
         except (OSError, RuntimeError):
             pass
         if attempt == 15:
-            raise RuntimeError(f"Timed out waiting for {PROJECT_RPM}")
+            raise RuntimeError(f"Timed out waiting for {TARGET_RPM} at {BASE}")
         print(f"Waiting for signed metadata for {PLAN['nevra']} ({attempt + 1}/16)", flush=True)
         time.sleep(30)
     # No cached Tern or sideloaded RPM is present at the first installation.
     check(not list(Path("/var/cache").rglob("tern-*.rpm")), "Found a cached Tern RPM")
     info = run("gpg", "--batch", "--with-colons", "--show-keys", keyfile)
     fpr = next(line.split(":")[9] for line in info.splitlines() if line.startswith("fpr:"))
-    check(not PLAN["key"] or fpr == PLAN["key"], "COPR project signing key changed")
+    check(fpr == PLAN["key"], "COPR project signing key changed")
     check(info.count("pub:") == 1, "Unexpected project key bundle")
     run("rpmkeys", "--import", keyfile)
     print(f"Project key {fpr} from {KEY}", flush=True)
@@ -248,8 +247,12 @@ def verify_installed():
     )
     files = list(Path("/var/cache").rglob(TARGET_RPM))
     check(len(files) == 1, "Cannot verify the exact RPM downloaded by DNF")
+    with files[0].open("rb") as source:
+        digest = hashlib.file_digest(source, "sha256").hexdigest()
+    check(digest == PLAN["rpm_sha256"], "Installed RPM differs from the tagged build")
+    print(f"DNF download matches COPR build {PLAN['build']} SHA-256 {digest}", flush=True)
     fpr = verify_signature(files[0], "/tmp/project.gpg")
-    check(not PLAN["key"] or fpr == PLAN["key"], "Untrusted project key")
+    check(fpr == PLAN["key"], "Untrusted project key")
     requirements = run("rpm", "-q", "--requires", "tern").splitlines()
     check(
         not any(

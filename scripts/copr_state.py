@@ -1,6 +1,7 @@
 """Public COPR state. This module has no authenticated operations."""
 
 import gzip
+import hashlib
 import json
 import re
 import time
@@ -206,20 +207,59 @@ def artifact(bid, name, data):
     return f"tern-{package['version']}-{package['release']}.{arch}"
 
 
-def verify_logs(bid, target):
+def release_files(bid, target, nevra):
+    """Join Pulp's NEVRA paths to the exact signed file from this build."""
+    base = RESULTS + target + "/"
+    filename = nevra + ".rpm"
+    archive = base + f"{bid:08d}-tern/" + filename
+    repo = base + "Packages/t/" + filename
+    # Hash outside the fresh test root. No local RPM is passed to DNF.
+    raw = fetch(archive, 512 * 1024 * 1024)
+    require(raw.startswith(b"\xed\xab\xee\xdb"), "Unexpected RPM archive format")
+    return {"locations": [archive, repo], "rpm_sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def verify_recipe(log, target, data):
+    arch = target.rsplit("-", 1)[-1]
+    triple = arch + "-unknown-linux-gnu"
+    version = data["version"]
+    commit = data["upstream_commit"]
+    checks = {
+        "native compiler": f"host: {triple}",
+        "shipping options": (
+            "cargo build -p tern --bin tern --no-default-features "
+            "--features tern/luau-jit,tern/devtools --profile ci --locked --offline "
+            f"--target {triple}"
+        ),
+        "frozen tests": f"cargo test --profile ci --frozen --target {triple} -p stencil-term --lib",
+        "Cargo lock": "Cargo.lock: OK",
+        "offline mode": "CARGO_NET_OFFLINE=true",
+        "upstream version": f"TERN_VERSION={version}",
+        "upstream commit": f"TERN_BUILD_COMMIT={commit}",
+        "ELF identity": f"tern {version} ({commit[:7]}) ELF {arch} full commit {commit}",
+    }
+    for name, marker in checks.items():
+        require(marker in log, f"Missing {name} evidence on {target}")
+    require("target-cpu=native" not in log, f"Unexpected build host CPU tuning on {target}")
+
+
+def verify_logs(bid, target, data):
     details = api("build-chroot", build_id=bid, chrootname=target)
     require(details["state"] == "succeeded", "Build state changed")
     base = details["result_url"].rstrip("/") + "/"
     require(base == RESULTS + f"{target}/{bid:08d}-tern/", "Unexpected build log location")
     root = fetch(base + "root.log.gz", 12 * 1024 * 1024).decode(errors="replace")
-    policy = audit_repos(root, target)
-    build = fetch(base + "build.log.gz", 24 * 1024 * 1024).decode(errors="replace")
+    # With make_srpm, build.log.gz can contain only the chroot's rpmbuild -bs.
+    # The archived builder stream spans both that step and the binary build.
+    build = fetch(base + "builder-live.log.gz", 24 * 1024 * 1024).decode(errors="replace")
+    policy = audit_repos(root + "\n" + build, target)
     require(
         "PTY output, client detach, reconnect, same PID and shell state passed" in build
         and re.search(r"test result: ok\. [1-9][0-9]{3,} passed; 0 failed", build),
         "Missing native shell or upstream test evidence",
     )
-    print(f"{target} native tests verified. Build repositories: {policy}. {base}root.log.gz")
+    verify_recipe(build, target, data)
+    print(f"{target} native tests verified. Build repositories: {policy}. {base}builder-live.log.gz")
     return policy
 
 

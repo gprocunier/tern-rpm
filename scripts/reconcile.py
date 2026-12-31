@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import platform
 import re
 import subprocess
 import time
@@ -117,17 +118,41 @@ def recover(args, commit, data, results):
         print(f"Submitted {len(selected)} chroot(s) for {commit}. Watch {PROJECT_URL}builds/")
 
 
+def verify_target(name, data, results):
+    """Run the hosted tests against the exact observed build on a native workstation."""
+    require(name in results and name in targets(), "Unknown target")
+    require(platform.machine() == name.rsplit("-", 1)[-1], "Run on the requested architecture")
+    bid, status = results[name]
+    require(status == "succeeded" and bid > 0, f"{name} is {status}. See {build_url(bid)}")
+    env = dict(
+        os.environ,
+        TARGET=name,
+        BUILD_ID=str(bid),
+        BUILD_STATE=status,
+        EXPECTED_VERSION=data["version"],
+        EXPECTED_COMMIT=data["upstream_commit"],
+    )
+    result = subprocess.run(["tests/verify-target.sh"], env=env, check=False)
+    return result.returncode
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("tag")
     parser.add_argument("--wait", type=int, default=0, help="bounded queue timeout in seconds")
-    parser.add_argument("--retry", nargs="+", choices=targets())
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--retry", nargs="+", choices=targets())
+    mode.add_argument(
+        "--verify", choices=targets(), help="replay the installation tests for one target"
+    )
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     require(not args.execute or args.retry, "--execute requires explicit chroots")
     os.chdir(ROOT)
     commit, data = identity(args.tag)
     results = observe(args.tag, commit, data, args.wait)
+    if args.verify:
+        return verify_target(args.verify, data, results)
     if args.retry:
         recover(args, commit, data, results)
         return
@@ -139,4 +164,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

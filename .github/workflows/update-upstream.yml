@@ -56,7 +56,8 @@ jobs:
           docker run --rm -v "$PWD:/pkg:ro" -w /pkg registry.fedoraproject.org/fedora:45 bash -ec '
             dnf -qy --setopt=install_weak_deps=False install \
               make gcc python3 openssl gnupg2 git-core gzip xz zstd patch tar \
-              findutils rpm-build rpmlint desktop-file-utils cpio diffutils fedora-license-data
+              findutils rpm-build rpmlint desktop-file-utils cpio diffutils fedora-license-data \
+              glibc-langpack-en
             bash scripts/check-candidate.sh
           '
 

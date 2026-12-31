@@ -1,5 +1,6 @@
 """Exercise eight-target reconciliation without contacting COPR."""
 
+import hashlib
 import os
 import sys
 import unittest
@@ -101,6 +102,42 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(state.build_url(0), state.PROJECT_URL + "builds/")
         self.assertEqual(state.build_url(1), state.PROJECT_URL + "build/1/")
 
+    def test_pulp_location_requires_the_digest_of_the_build_specific_rpm(self):
+        name = "centos-stream-10-x86_64"
+        nevra = "tern-1.0.7-1.el10.x86_64"
+        base = state.RESULTS + name + "/"
+        raw = b"\xed\xab\xee\xdbtest"
+        with patch.object(state, "fetch", return_value=raw) as fetch:
+            result = state.release_files(11623317, name, nevra)
+        self.assertEqual(result["rpm_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(fetch.call_args.args[0], base + "11623317-tern/" + nevra + ".rpm")
+        self.assertIn(base + "Packages/t/" + nevra + ".rpm", result["locations"])
+        self.assertNotIn(base + "Packages/t/tern-1.0.6-1.el10.x86_64.rpm", result["locations"])
+        with patch.object(state, "fetch", return_value=b"Bad Gateway"), self.assertRaises(ValueError):
+            state.release_files(11623317, name, nevra)
+
+    def test_native_verification_selects_the_recorded_target_and_propagates_incomplete(self):
+        target = "rhel-10-aarch64"
+        with (
+            patch.object(reconcile.platform, "machine", return_value="aarch64"),
+            patch.object(
+                reconcile.subprocess, "run", return_value=SimpleNamespace(returncode=2)
+            ) as run,
+        ):
+            with self.assertRaisesRegex(ValueError, "running"):
+                reconcile.verify_target(target, PINS, {target: (42, "running")})
+            with self.assertRaisesRegex(ValueError, "architecture"):
+                reconcile.verify_target("rhel-10-x86_64", PINS, {"rhel-10-x86_64": (15, "succeeded")})
+            result = reconcile.verify_target(target, PINS, {target: (42, "succeeded")})
+            self.assertEqual(result, 2)
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(run.call_args.args[0], ["tests/verify-target.sh"])
+            env = run.call_args.kwargs["env"]
+            self.assertEqual(env["TARGET"], target)
+            self.assertEqual(env["BUILD_ID"], "42")
+            self.assertEqual(env["EXPECTED_VERSION"], PINS["version"])
+            self.assertEqual(env["EXPECTED_COMMIT"], PINS["upstream_commit"])
+
     def test_reject_an_epel_dependency_and_distinguish_crb_metadata(self):
         for target in (n for n in TARGETS if not n.startswith("fedora-")):
             log = "BaseOS\nAppStream\nCentOS Stream 10 - CRB 26 kB/s\n"
@@ -163,7 +200,57 @@ class Reconciliation(unittest.TestCase):
             patch.object(state, "fetch", return_value=b"build complete"),
             self.assertRaisesRegex(ValueError, "native"),
         ):
-            state.verify_logs(1, name)
+            state.verify_logs(1, name, PINS)
+
+    def test_complete_builder_log_required_even_if_srpm_log_exists(self):
+        target = "rhel-10-aarch64"
+        base = state.RESULTS + target + "/00000001-tern/"
+        config = {"state": "succeeded", "result_url": base}
+        files = {
+            "root.log.gz": b"BaseOS AppStream",
+            "build.log.gz": b"rpmbuild -bs tern.spec",
+            "builder-live.log.gz": b"PTY output, client detach, reconnect, same PID and shell state passed\n"
+            b"test result: ok. 1130 passed; 0 failed",
+        }
+
+        def fetch(url, limit):
+            return files[url.removeprefix(base)]
+
+        with (
+            patch.object(state, "api", return_value=config),
+            patch.object(state, "fetch", side_effect=fetch),
+            patch.object(state, "verify_recipe") as verify_recipe,
+            redirect_stdout(StringIO()),
+        ):
+            self.assertEqual(state.verify_logs(1, target, PINS), "BaseOS + AppStream")
+            verify_recipe.assert_called_once_with(files["builder-live.log.gz"].decode(), target, PINS)
+            files["builder-live.log.gz"] += b"\nlibexample aarch64 2.4-1.el10 epel 7 k"
+            with self.assertRaisesRegex(ValueError, "used EPEL"):
+                state.verify_logs(1, target, PINS)
+
+    def test_release_recipe_is_pinned_to_the_actual_architecture_and_commit(self):
+        name = "centos-stream-10-aarch64"
+        arch = "aarch64-unknown-linux-gnu"
+        version, commit = PINS["version"], PINS["upstream_commit"]
+        good = (
+            f"host: {arch}\nCargo.lock: OK\nCARGO_NET_OFFLINE=true\n"
+            f"TERN_VERSION={version}\nTERN_BUILD_COMMIT={commit}\n"
+            "cargo build -p tern --bin tern --no-default-features "
+            f"--features tern/luau-jit,tern/devtools --profile ci --locked --offline --target {arch}\n"
+            f"cargo test --profile ci --frozen --target {arch} -p stencil-term --lib\n"
+            f"tern {version} ({commit[:7]}) ELF aarch64 full commit {commit}\n"
+        )
+        state.verify_recipe(good, name, PINS)
+        for changed in (
+            good.replace("aarch64", "x86_64"),
+            good.replace("--offline", ""),
+            good.replace("tern/devtools", "tern/default"),
+            good.replace(commit, "0" * 40),
+            good.replace("CARGO_NET_OFFLINE=true", "CARGO_NET_OFFLINE=false"),
+            good + "RUSTFLAGS=-Ctarget-cpu=native\n",
+        ):
+            with self.assertRaises(ValueError):
+                state.verify_recipe(changed, name, PINS)
 
 
 if __name__ == "__main__":
