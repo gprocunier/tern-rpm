@@ -8,6 +8,10 @@ trap 'rm -rf -- "$work"' EXIT
 cd "$work"
 mkdir -p SOURCES gnupg
 export GNUPGHOME="$work/gnupg"
+# Rawhide checks vendor changes on upgrade. Preserve the verified RPM's
+# vendor while keeping the offline fixture and signing key distinguishable.
+vendor=$(cat /exchange/payload/vendor)
+[[ "$vendor" == "Fedora Copr - user greg-at-redhat" ]]
 for source in tern LICENSE THIRD-PARTY-NOTICES.txt PACKAGING-LICENSE; do
     cp "/exchange/payload/$source" SOURCES/
 done
@@ -19,6 +23,8 @@ Version: %{tested_version}
 Release: 0.1.test
 Summary: Unpublished downgrade fixture for DNF upgrade tests
 License: %{tested_license}
+Vendor: %{tested_vendor}
+Packager: Temporary Tern RPM test <test@example.invalid>
 Source0: tern
 Source1: LICENSE
 Source2: THIRD-PARTY-NOTICES.txt
@@ -34,6 +40,7 @@ install -Dm0644 -t %{buildroot}%{_licensedir}/tern %{SOURCE1} %{SOURCE2} %{SOURC
 SPEC
 rpmbuild -bb --quiet --define "_topdir $work" --define "_rpmformat 4" \
     --define '_binary_payload w2.zstdio' --define "tested_version $1" \
+    --define "tested_vendor $vendor" \
     --define "tested_license $(cat /exchange/payload/license-id)" lower.spec
 gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key \
     'Temporary Tern RPM test <test@example.invalid>' rsa3072 sign 1d > /dev/null 2>&1

@@ -228,6 +228,7 @@ def prepare():
     for filename in ["LICENSE", "THIRD-PARTY-NOTICES.txt", "PACKAGING-LICENSE"]:
         shutil.copyfile(Path("/usr/share/licenses/tern") / filename, payload / filename)
     (payload / "license-id").write_text(run("rpm", "-q", "--qf", "%{LICENSE}", "tern"))
+    (payload / "vendor").write_text(run("rpm", "-q", "--qf", "%{VENDOR}", "tern"))
     for file in payload.iterdir():
         file.chmod(0o644)
 
@@ -316,6 +317,12 @@ def upgrade():
     previous = WORK / "lower.rpm"
     fingerprint = verify_signature(previous, WORK / "lower.asc")
     check(fingerprint != PLAN["key"], "Test key collision")
+    vendor = run("rpm", "-q", "--qf", "%{VENDOR}", "tern")
+    check(
+        vendor == "Fedora Copr - user greg-at-redhat"
+        and run("rpm", "-qp", "--qf", "%{VENDOR}", previous) == vendor,
+        "Upgrade fixture must preserve the signed package's vendor",
+    )
     run("rpmkeys", "--import", WORK / "lower.asc")
     dnf("downgrade", str(previous))
     check(run("rpm", "-q", "--qf", "%{RELEASE}", "tern") == "0.1.test", "Lower revision missing")
