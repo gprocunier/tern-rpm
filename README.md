@@ -4,7 +4,7 @@
 
 Check [COPR builds](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/builds/) and [per-target verification](https://github.com/gprocunier/tern-rpm/actions/workflows/update-upstream.yml) before installing. A successful build alone says nothing about the DNF transaction. [targets.txt](targets.txt) is the authoritative list. The workflow derives its matrix from this file and compares it to the [project](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/).
 
-The [1.0.7-1 verification report](docs/verification-1.0.7-1.md) links the eight native builds, RPMs, checksums and installation tests. [Native RHEL 10 tests](docs/verification-1.0.7-1.md#native-rhel-installation) passed on both architectures, including installed-package checks, interactive shells and Wayland. Direct COPR plugin use, upgrades and removal on RHEL still need an entitled environment. Those operations passed in UBI 10.
+The [1.0.8-1 verification report](docs/verification-1.0.8-1.md) links the eight signed RPMs, native build logs and installation tests, including upgrades from [1.0.7-1](docs/verification-1.0.7-1.md). Both architectures passed [native RHEL 10 installation, shell and Wayland tests](docs/verification-1.0.8-1.md#native-rhel-installation) in COPR. The hosted RHEL jobs remain red because direct COPR plugin use, upgrades and removal have only been verified in UBI 10 for these RPMs. [Full RHEL verification](#local-development) requires an entitled environment.
 
 ## Installation
 
@@ -55,7 +55,7 @@ If you previously installed the tarball, quit that copy and inspect `type -a ter
 2. [trust.py](scripts/trust.py) verifies the exact bytes `stencil.build-manifest.v1\n` followed by the untouched manifest using RSA PKCS#1 v1.5 and SHA-256. The [pinned public key](stencil-release.pem) was reviewed against [install.sh](https://github.com/stencil-hq/tern/blob/v1.0.7/install.sh) and [signed.rs](https://github.com/stencil-hq/tern/blob/v1.0.7/app/tern/src/signed.rs). The SHA-256 of its DER SubjectPublicKeyInfo is `180505705a13dba0720635eca51042e9c266734d6a060a3b36732fb2d5e97ad2`. Product, channel, version, exact source commit, signature and record format must match. The installer is never executed.
 3. The manifest authenticates the source reference. The spec separately pins the SHA-256 of `https://codeload.github.com/stencil-hq/tern/tar.gz/COMMIT` and the normalized Linux source archive. Source preparation checks both, the upstream key set, the release feature flags and the toolchain date. It verifies the official [Rust distribution key](https://static.rust-lang.org/rust-key.gpg.ascii) fingerprint `108F66205EAEB0AAA8DD5E1C85AB96E6FA1BE5FE`, the signed dated channel and six SHA-256 pins for Cargo, rustc and rust-std. Only the target compiler is extracted in the binary build. No Tern binaries are downloaded.
 4. [The SRPM entry point](.copr/Makefile) prepares one SRPM with both architectures' inputs. [make-srpm.sh](scripts/make-srpm.sh) runs `cargo vendor --locked`, validates both target graphs offline, tests patch applicability and stores the signed release, notices, dependency inventories and verification material alongside the build inputs. The upstream lock and Stencil's patches stay intact. The binary build rechecks the inputs and uses `--offline --locked`.
-5. [tern.spec](tern.spec) selects the native GNU/Linux target from the RPM architecture. It sets `TERN_VERSION` without `v` and `TERN_BUILD_COMMIT` from the upstream pin. It follows [the release script](https://github.com/stencil-hq/tern/blob/v1.0.7/tools/build/package-tern.sh) with `--no-default-features --features tern/luau-jit,tern/devtools --profile ci`. The downstream build limits Cargo to four jobs, limits the main crate's compiler frontend, omits debug tables and disables LTO for builder memory. It keeps the shipping configuration and strips the executable. It never uses a packaging SHA or workstation CPU tuning.
+5. [tern.spec](tern.spec) selects the native GNU/Linux target from the RPM architecture. It sets `TERN_VERSION` without `v` and `TERN_BUILD_COMMIT` from the upstream pin. It follows [the release script](https://github.com/stencil-hq/tern/blob/v1.0.8/tools/build/package-tern.sh) with `--no-default-features --features tern/luau-jit,tern/devtools --profile ci`. The downstream build limits Cargo to four jobs, limits the main crate's compiler frontend, omits debug tables and disables LTO for builder memory. It keeps the shipping configuration and strips the executable. It never uses a packaging SHA or workstation CPU tuning.
 
 ### Dependency and redistribution review
 
@@ -81,7 +81,7 @@ Each job uses two independent containers made from the same freshly pulled image
 
 Upgrade coverage always includes an unpublished, locally signed lower `Release: 0.1.test` of the same executable, made in a disposable offline helper, followed by a normal DNF upgrade from COPR. The fixture retains the verified RPM’s Vendor field so Rawhide’s vendor policy applies to an ordinary same-vendor upgrade. Its packager and temporary signing key identify the fixture as a local test. No test package or test signing key is published.
 
-When COPR retains a [recorded earlier release](tests/fixtures/1.0.7/published.json) for the same target and distro release, the first container also checks a real version upgrade. It verifies the prior upstream manifest, RPM digest, signature, project key and identity before downgrading. It runs the old shell test, clears the cache, upgrades through DNF and verifies the new binary and preserved user data. A missing archive is reported separately. Invalid signatures, wrong digests and network outages fail the job.
+When COPR retains a [recorded earlier release](tests/fixtures/) for the same target and distro release, the first container also checks a real version upgrade. It verifies the prior upstream manifest, RPM digest, signature, project key and identity before downgrading. It runs the old shell test, clears the cache, upgrades through DNF and verifies the new binary and preserved user data. A missing archive is reported separately. Invalid signatures, wrong digests and network outages fail the job.
 
 The RHEL COPR builds run in the selected RHEL chroots. The [installed tests](tests/installed/) can also load the signed release in fresh native RHEL roots after publication. The monitor checks results from the exact parent build and compares the installed RPM header with the one DNF downloaded. Hosted lifecycle checks use UBI 10 in the absence of an entitled RHEL image. **UBI results stay incomplete for the full RHEL lifecycle.** To complete those operations, use an authorized native environment on each architecture with an entitled image and the corresponding RHEL BaseOS and AppStream repositories. Keep subscription material out of this repository and public jobs.
 
@@ -121,7 +121,13 @@ tag=$(python3 scripts/update-upstream.py --current-tag)
 ENGINE=podman python3 scripts/reconcile.py "$tag" --verify fedora-45-x86_64
 ```
 
-Substitute any active chroot matching the machine’s architecture. A RHEL target runs UBI 10 by default and returns status 2 after successful UBI tests to keep the missing RHEL result visible. For full verification on an authorized RHEL worker, set `RHEL_TEST_IMAGE` to a pullable full RHEL 10 image with access to the matching RHEL 10 BaseOS and AppStream repos. Then run the command above with `--verify "rhel-10-$(uname -m)"`. Never place subscription data in a public image, workflow or Git checkout.
+Substitute any active chroot matching the machine’s architecture. A RHEL target runs UBI 10 by default and returns status 2 after successful UBI tests to keep the missing RHEL result visible. For full verification on an authorized RHEL worker, set `RHEL_TEST_IMAGE` to a pullable full RHEL 10 image with access to the matching RHEL 10 BaseOS and AppStream repos. Keep subscription data out of public images, workflows and Git. Run this command on each architecture after exporting the image name.
+
+```bash
+: "${RHEL_TEST_IMAGE:?Export an authorized full RHEL 10 image name}"
+tag=$(python3 scripts/update-upstream.py --current-tag)
+ENGINE=podman python3 scripts/reconcile.py "$tag" --verify "rhel-10-$(uname -m)"
+```
 
 Optional development checks with Ruff, ShellCheck and actionlint are `ruff check scripts tests`, `ruff format --check scripts tests`, `shellcheck -x scripts/*.sh tests/*.sh packaging/*.sh` and `actionlint .github/workflows/update-upstream.yml`.
 
@@ -144,7 +150,7 @@ For a transient build failure or missed delivery, use an authenticated workstati
 
 ```bash
 git fetch origin main --tags
-tag=tern-1.0.7-1  # substitute the affected immutable tag
+tag=tern-1.0.8-1  # substitute the affected immutable tag
 git switch --detach "$tag"
 python3 scripts/reconcile.py "$tag" --retry fedora-rawhide-aarch64
 python3 scripts/reconcile.py "$tag" --wait 600 --retry fedora-rawhide-aarch64 --execute
@@ -157,7 +163,7 @@ Do not retry a deterministic build failure unchanged. Correct the packaging and 
 
 [COPR subprojects](https://docs.copr.fedorainfracloud.org/user_documentation.html#subprojects) can use packages from the main project while keeping their output separate. The small `tern-installed-tests` SRPM includes source and signed-package metadata. It depends on the exact Tern release from the parent project. Its offline tests run as the unprivileged Mock build user. The project does not publish this auxiliary package to Tern users.
 
-The first release used [test build 11623546](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11623546/). To run this additional test for another release from an authenticated workstation, first verify that both RHEL chroots succeeded in the same parent build and have no matching test running or completed. Set `parent` to that release build ID. The example ID is already tested, so do not resubmit it.
+The [1.0.8-1 test build 11625440](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11625440/) and the [1.0.7-1 test build 11623546](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11623546/) both used this procedure. To run this additional test for another release from an authenticated workstation, first verify that both RHEL chroots succeeded in the same parent build and have no matching test running or completed. Set `parent` to that release build ID. Use the Tern build ID, never a test build ID. Both examples have already passed.
 
 ```bash
 : "${parent:?Set parent to the new release build ID}"
