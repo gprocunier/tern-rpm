@@ -1,0 +1,62 @@
+# A companion package for isolated COPR test builds. No Tern executable is included.
+Name:           tern-installed-tests
+Version:        @VERSION@
+Release:        @TEST_RELEASE@%{?dist}
+Summary:        Installed-package checks for the Tern terminal on Enterprise Linux
+License:        MIT
+URL:            https://github.com/gprocunier/tern-rpm
+Source0:        installed.py
+Source1:        smoke.py
+Source2:        desktop.py
+Source3:        proof.json
+Source4:        LICENSE
+Source5:        README.md
+Source6:        runtime-libs.c
+ExclusiveArch:  @ARCHES@
+%global debug_package %{nil}
+%global testdir %{_libexecdir}/%{name}
+# One SRPM must be installable on either architecture. The signed header
+# and the installed ELF machine are checked in the native buildroot.
+BuildRequires:  tern = %{version}-@TERN_RELEASE@%{?dist}
+BuildRequires:  python3 >= 3.11
+BuildRequires:  desktop-file-utils
+BuildRequires:  dbus-daemon
+BuildRequires:  mutter
+BuildRequires:  rpm
+BuildRequires:  gcc
+Requires:       tern%{?_isa} = %{version}-@TERN_RELEASE@%{?dist}
+Requires:       python3 >= 3.11
+Requires:       desktop-file-utils
+Requires:       dbus-daemon
+Requires:       mutter
+Requires:       rpm
+
+%description
+Run an isolated unprivileged shell and graphical test against the installed
+Tern RPM. The test checks the signed package identity, desktop metadata,
+session continuity and a real headless Mutter Wayland display. It is for
+disposable test roots with the corresponding release of the terminal.
+
+%prep
+%setup -q -c -T
+cp -p %{SOURCE0} %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} %{SOURCE6} .
+
+%build
+%{__cc} %{build_cflags} -Wall -Wextra -o runtime-libs runtime-libs.c %{build_ldflags} -s -ldl
+
+%install
+install -d %{buildroot}%{testdir}
+install -m 0755 installed.py smoke.py desktop.py runtime-libs %{buildroot}%{testdir}/
+install -m 0644 proof.json %{buildroot}%{testdir}/
+
+%check
+python3 -B %{buildroot}%{testdir}/installed.py
+
+%files
+%license LICENSE
+%doc README.md
+%{testdir}/
+
+%changelog
+* @DATE@ Greg Procunier <49077358+gprocunier@users.noreply.github.com> - @VERSION@-@TEST_RELEASE@
+- Exercise the published Tern RPM in a clean Enterprise Linux buildroot
