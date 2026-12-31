@@ -5,9 +5,10 @@
 ## Release history
 
 - [Upstream v1.0.7](https://github.com/stencil-hq/tern/releases/tag/v1.0.7) resolves to [`e66a2e03e3953996fdecf3edcadeae647b37aa78`](https://github.com/stencil-hq/tern/commit/e66a2e03e3953996fdecf3edcadeae647b37aa78). The signed stable [manifest](../verification/manifest.txt) authenticates this commit. The [source tarball](https://codeload.github.com/stencil-hq/tern/tar.gz/e66a2e03e3953996fdecf3edcadeae647b37aa78) has SHA-256 `c4fbd6d1532f788d5dca554d85412f5d8a11df6deeb4e9724d687c0899a65e3a`.
-- The [first manual run](https://github.com/gprocunier/tern-rpm/actions/runs/52834311692) passed [source preflight](https://github.com/gprocunier/tern-rpm/actions/runs/52834311692/job/163551674463), [published](https://github.com/gprocunier/tern-rpm/actions/runs/52834311692/job/163649611320) [`tern-1.0.7-1`](https://github.com/gprocunier/tern-rpm/tree/tern-1.0.7-1) at [`0a3347932b9e67363fb4ce715f77d00888e09f47`](https://github.com/gprocunier/tern-rpm/commit/0a3347932b9e67363fb4ce715f77d00888e09f47) and [observed all eight builds](https://github.com/gprocunier/tern-rpm/actions/runs/52834311692/job/163649703009). GitHub delivered the tag creation event on 30 December at 23:35:40 UTC with HTTP 200. COPR recorded the same tag and submission second.
+- A [queued dispatch](https://github.com/gprocunier/tern-rpm/actions/runs/52831352611) was cancelled without a release before the final licensing checks landed.
+- The [manual release run](https://github.com/gprocunier/tern-rpm/actions/runs/52834311692) passed [source preflight](https://github.com/gprocunier/tern-rpm/actions/runs/52834311692/job/163551674463), [published](https://github.com/gprocunier/tern-rpm/actions/runs/52834311692/job/163649611320) [`tern-1.0.7-1`](https://github.com/gprocunier/tern-rpm/tree/tern-1.0.7-1) at [`0a3347932b9e67363fb4ce715f77d00888e09f47`](https://github.com/gprocunier/tern-rpm/commit/0a3347932b9e67363fb4ce715f77d00888e09f47) and [observed all eight builds](https://github.com/gprocunier/tern-rpm/actions/runs/52834311692/job/163649703009). GitHub delivered the tag creation event on 30 December at 23:35:40 UTC with HTTP 200. COPR recorded the same tag and submission second.
 - The first runtime jobs failed to find the compiler and test output in a source-only log. The [corrected verifier](https://github.com/gprocunier/tern-rpm/commit/121c9794de634bef7b42a74a6931795b0e802d91) checks the complete builder stream and both COPR download layouts. The [temporary upgrade fixture](https://github.com/gprocunier/tern-rpm/commit/6b6110b9ada225ddf3778c56604e7b73ad94ab2a) preserves the verified package vendor for Rawhide's vendor check. Neither change altered the RPM inputs.
-- The [second manual run](https://github.com/gprocunier/tern-rpm/actions/runs/52872470666) on 31 December at 00:41 UTC passed 26 offline tests, verified the same upstream release and skipped publishing. Exactly one project build and one packaging tag existed afterward. The two UBI jobs returned status 2 after passing their tests. This keeps the missing full RHEL results visible in Actions.
+- The [manual repeat](https://github.com/gprocunier/tern-rpm/actions/runs/52872470666) on 31 December at 00:41 UTC passed 26 offline tests, verified the same upstream release and skipped publishing. Exactly one project build and one packaging tag existed afterward. The two UBI jobs returned status 2 after passing their tests. This keeps the missing full RHEL results visible in Actions.
 
 ## Native builds and clean installations
 
@@ -34,6 +35,23 @@ Each chroot link opens its compressed native build log. Each package link points
 ## Enterprise Linux dependencies
 
 Build logs show BaseOS and AppStream. CRB or CodeReady Builder appeared in metadata, with no package transactions from those repositories. There was no EPEL use. Each Stream 10 runtime installed 14 new dependencies from BaseOS and 24 from AppStream. Each UBI 10 runtime installed 8 from UBI BaseOS and 25 from UBI AppStream. These counts exclude Tern and test tools. The transaction audit allowed only the two selected repositories and the project itself. Full RHEL transactions require [entitled workers](../README.md#local-development).
+
+## Default DNF transactions
+
+The [expanded manual run](https://github.com/gprocunier/tern-rpm/actions/runs/52873811172) passed 30 offline tests, skipped publishing and verified each package in two fresh containers. The first container exercised a minimal install, shell, graphics, upgrade and removal. The second used the distribution's default weak dependency policy for the install, checked an update when already current, removed Tern and disabled the COPR. The containers shared no mutable layer or package cache. Both verified the project key, signature, artifact digest, repository and package contents.
+
+Each count includes Tern and excludes preinstalled test tools. The dependency column covers additional packages in the default installation only. No default installation pulled EPEL, WPE or WebKitGTK.
+
+| Native runner target | Minimal | Default | Default dependency sources | DNF checks |
+| --- | ---: | ---: | --- | --- |
+| [fedora-45-x86_64](https://github.com/gprocunier/tern-rpm/actions/runs/52873811172/job/163685838653) | 39 | 45 | Fedora | Pass |
+| [fedora-45-aarch64](https://github.com/gprocunier/tern-rpm/actions/runs/52873811172/job/163685838793) | 39 | 45 | Fedora | Pass |
+| [fedora-rawhide-x86_64](https://github.com/gprocunier/tern-rpm/actions/runs/52873811172/job/163685838701) | 38 | 44 | Fedora | Pass |
+| [fedora-rawhide-aarch64](https://github.com/gprocunier/tern-rpm/actions/runs/52873811172/job/163685838661) | 38 | 44 | Fedora | Pass |
+| [centos-stream-10-x86_64](https://github.com/gprocunier/tern-rpm/actions/runs/52873811172/job/163685838601) | 39 | 44 | 14 BaseOS + 29 AppStream | Pass |
+| [centos-stream-10-aarch64](https://github.com/gprocunier/tern-rpm/actions/runs/52873811172/job/163685838647) | 39 | 44 | 14 BaseOS + 29 AppStream | Pass |
+| [rhel-10-x86_64](https://github.com/gprocunier/tern-rpm/actions/runs/52873811172/job/163685838716) | 34 | 36 | UBI 8 BaseOS + 27 AppStream | UBI only, full RHEL open |
+| [rhel-10-aarch64](https://github.com/gprocunier/tern-rpm/actions/runs/52873811172/job/163685838720) | 34 | 34 | UBI 8 BaseOS + 25 AppStream | UBI only, full RHEL open |
 
 ## Artifact checksums
 
