@@ -1,13 +1,13 @@
 # Native source builds only. The signed release identifies the upstream commit.
-%global upstream_commit e66a2e03e3953996fdecf3edcadeae647b37aa78
-%global upstream_sha256 c4fbd6d1532f788d5dca554d85412f5d8a11df6deeb4e9724d687c0899a65e3a
-%global linux_sha256 bec51e15f5d9b4e5fc5ead0be0c8dba3e0383f9d489b41694758bc6f44e94e00
+%global upstream_commit 17a8e817a18b5f6e85438fd484e678fdceae648a
+%global upstream_sha256 41760ff38db880deac19deff06cf2709d298a96b10e414cf085e788085b53d21
+%global linux_sha256 d02abdcbbeba144144969aaccd17ac4a01d2927345d200ef7c28f231a59a7b7a
 %global rust_date 2026-12-13
 %global debug_package %{nil}
 %global appid so.stencil.tern
 
 Name:           tern
-Version:        1.0.7
+Version:        1.0.8
 Release:        1%{?dist}
 Summary:        Multiplexing graphical terminal from Stencil
 # See packaging/license-policy.json and the full upstream notices.
@@ -118,6 +118,9 @@ python3 rpm/scripts/smoke.py "%{buildroot}%{_bindir}/tern" '%{version}' '%{upstr
 %{_datadir}/icons/hicolor/*/apps/%{appid}.png
 
 %changelog
+* Thu Dec 31 2026 GitHub Actions <41898282+github-actions[bot]@users.noreply.github.com> - 1.0.8-1
+- Update to v1.0.8
+
 * Wed Dec 30 2026 Greg Procunier <49077358+gprocunier@users.noreply.github.com> - 1.0.7-1
 - Build the signed stable release from source for Fedora and Enterprise Linux
 - Install system desktop integration and let DNF manage updates
