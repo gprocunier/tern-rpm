@@ -223,11 +223,15 @@ def install(*, defaults=False):
     audit_transaction(installed)
 
 
-def prepare():
-    install()
+def prepare_user():
     run("useradd", "-m", "-u", "1000", "-s", "/bin/bash", USER)
     run("runuser", "-u", USER, "--", "mkdir", "-p", SENTINEL.parent)
     run("runuser", "-u", USER, "--", "sh", "-c", 'echo "keep me" > "$1"', "_", SENTINEL)
+
+
+def prepare():
+    install()
+    prepare_user()
     payload = WORK / "payload"
     payload.mkdir()
     shutil.copyfile("/usr/bin/tern", payload / "tern")
@@ -287,7 +291,7 @@ def binary_digest():
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def exercise(gui=True, release=None):
+def exercise(gui=True, release=None, *, display="wayland-rpm"):
     release = release or PLAN
     env = [
         "runuser",
@@ -297,7 +301,7 @@ def exercise(gui=True, release=None):
         "env",
         "HOME=" + str(HOME),
         "XDG_RUNTIME_DIR=/exchange/wayland",
-        "WAYLAND_DISPLAY=wayland-rpm",
+        "WAYLAND_DISPLAY=" + display,
     ]
     before = binary_digest()
     subprocess.run(
@@ -315,6 +319,7 @@ def exercise(gui=True, release=None):
         timeout=120,
     )
     if gui:
+        print(f"Testing Wayland display {display}", flush=True)
         subprocess.run([*env, "python3", "-B", "/check/desktop.py"], check=True, timeout=180)
     check(
         before == binary_digest(),
@@ -413,12 +418,15 @@ def check_defaults():
     """Repeat the documented transaction in a second fresh root with distro defaults."""
     check(not (WORK / "lower.rpm").exists(), "Test fixture present in the default install root")
     install(defaults=True)
+    prepare_user()
     repo = repository()
     dnf("upgrade", "tern", defaults=True)
     check(run("rpm", "-q", "tern") == PLAN["nevra"], "Wrong RPM after a current-version upgrade")
     check(not run("rpm", "-V", "tern"), "Changed files after a current-version upgrade")
+    exercise(display="wayland-kwin")
     dnf("remove", "tern", defaults=True)
     check_removed()
+    check(SENTINEL.read_text().strip() == "keep me", "Default uninstall deleted user data")
     run("dnf", "-y", "copr", "disable", PROJECT)
     check(repo not in run("dnf", "-q", "repolist", "--enabled"), "Repository still enabled")
     print("Fresh DNF install with default weak dependencies, update, remove and disable passed")

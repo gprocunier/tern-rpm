@@ -22,13 +22,37 @@ def wait_for(predicate, message, timeout=60):
     raise RuntimeError(message)
 
 
+def wait_for_daemon(window, socket):
+    # A first frame can arrive before the process that owns the PTY is ready.
+    def ready():
+        check(window.poll() is None, "Graphical client exited before starting the daemon")
+        return socket.is_socket()
+
+    wait_for(ready, "Missing graphical session daemon")
+
+
+def finish_session(window, socket, cli):
+    # Unlike the deliberate first detach, close the second window via its
+    # daemon. Two abrupt exits in a row engage Tern's crash-loop protection.
+    cli("daemon", "stop", "--socket", str(socket))
+    check(window.wait(timeout=30) == 0, "Tern did not exit cleanly")
+
+
 def main():
+    # A deliberate "daemon stop" leaves a .held marker beside its socket.
+    # Keep the user's home across upgrades and isolate each compositor's
+    # session so the next launch respects that shutdown.
+    with tempfile.TemporaryDirectory(prefix="tern-gui-") as folder:
+        exercise_window(Path(folder) / "gui.sock")
+
+
+def exercise_window(socket):
     check(os.geteuid() != 0, "Use an unprivileged account")
     home = Path.home()
     runtime = Path(os.environ["XDG_RUNTIME_DIR"])
-    check((runtime / os.environ["WAYLAND_DISPLAY"]).is_socket(), "Weston did not start")
+    check((runtime / os.environ["WAYLAND_DISPLAY"]).is_socket(), "Missing Wayland socket")
     os.environ.update(
-        TERN_DAEMON_SOCKET=str(home / "gui.sock"),
+        TERN_DAEMON_SOCKET=str(socket),
         TERN_CONFIG_DIR=str(home / ".config/tern"),
         SHELL="/bin/bash",
         LIBGL_ALWAYS_SOFTWARE="1",
@@ -90,6 +114,7 @@ def main():
     try:
         with tempfile.TemporaryDirectory() as tmp:
             gui = window(Path(tmp) / "first", "-e", "/bin/bash", "--norc", "--noprofile")
+            wait_for_daemon(gui, socket)
             block = wait_for(blocks, "No graphical terminal block")[0]
             pid = ask("wayland")
             stop(gui)
@@ -100,12 +125,13 @@ def main():
             )
             for where in (".local/bin/tern", ".local/share/applications/so.stencil.tern*.desktop"):
                 check(not list(home.glob(where)), "Unexpected local desktop integration")
+            finish_session(gui, socket, cli)
             print("Wayland frame, shell command and graphical reattach to the same PID passed")
     finally:
         if gui is not None:
             stop(gui)
-        if (home / "gui.sock").is_socket():
-            cli("daemon", "stop", "--socket", str(home / "gui.sock"))
+        if socket.is_socket():
+            cli("daemon", "stop", "--socket", str(socket))
 
 
 if __name__ == "__main__":

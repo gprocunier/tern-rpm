@@ -1,4 +1,11 @@
 FROM registry.fedoraproject.org/fedora:45
-RUN dnf -y --setopt=install_weak_deps=False install weston mesa-dri-drivers mesa-libEGL libglvnd-gles dbus-daemon shadow-utils rpm-build rpm-sign gnupg2 binutils && dnf clean all
+RUN dnf -y --setopt=gpgcheck=True --setopt=install_weak_deps=False install \
+    weston kwin-wayland qt6-qtwayland xkeyboard-config mesa-dri-drivers mesa-libEGL \
+    libglvnd-gles dbus-daemon shadow-utils rpm-build rpm-sign gnupg2 binutils && dnf clean all
 RUN useradd -m -u 1000 terncheck
 USER terncheck
+# Virtual KWin needs no real-time scheduling. Use the same executable bytes
+# without requesting the distribution binary's CAP_SYS_NICE file capability.
+RUN install -m 0755 /usr/bin/kwin_wayland /home/terncheck/kwin_wayland && \
+    test "$(sha256sum /usr/bin/kwin_wayland | cut -d' ' -f1)" = \
+         "$(sha256sum /home/terncheck/kwin_wayland | cut -d' ' -f1)"

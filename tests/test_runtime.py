@@ -10,11 +10,12 @@ import unittest
 from contextlib import redirect_stdout
 from io import BytesIO, StringIO
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / "scripts"))
+import desktop
 import evidence
 
 REPO = "copr:copr.fedorainfracloud.org:greg-at-redhat:tern"
@@ -40,6 +41,69 @@ def load_worker():
 class RuntimePolicy(unittest.TestCase):
     def setUp(self):
         self.worker = load_worker()
+
+    def test_close_second_window_via_daemon_to_avoid_recovery_mode(self):
+        gui = Mock()
+        gui.wait.return_value = 0
+        stop = Mock()
+        desktop.finish_session(gui, Path("/tmp/session.sock"), stop)
+        stop.assert_called_once_with("daemon", "stop", "--socket", "/tmp/session.sock")
+        gui.wait.assert_called_once_with(timeout=30)
+        gui.terminate.assert_not_called()
+        gui.wait.return_value = 1
+        with self.assertRaisesRegex(RuntimeError, "exit cleanly"):
+            desktop.finish_session(gui, Path("/tmp/session.sock"), stop)
+
+    def test_a_deliberate_daemon_stop_does_not_hold_the_next_display(self):
+        sessions = []
+
+        def stop(socket):
+            held = socket.with_suffix(".sock.held")
+            self.assertFalse(held.exists())
+            held.touch()
+            sessions.append(socket)
+
+        with patch.object(desktop, "exercise_window", side_effect=stop):
+            desktop.main()
+            desktop.main()
+        self.assertNotEqual(sessions[0], sessions[1])
+        self.assertFalse(any(s.parent.exists() for s in sessions))
+
+    def test_gui_waits_for_a_late_socket_but_detects_an_exited_window(self):
+        gui = Mock()
+        gui.poll.return_value = None
+        socket = Mock()
+        socket.is_socket.side_effect = [False, False, True]
+        with patch.object(desktop.time, "sleep") as pause:
+            desktop.wait_for_daemon(gui, socket)
+        self.assertEqual(pause.call_count, 2)
+        gui.poll.return_value = 1
+        with self.assertRaisesRegex(RuntimeError, "client exited"):
+            desktop.wait_for_daemon(gui, socket)
+
+    def test_graphical_rechecks_select_the_requested_private_display(self):
+        worker = self.worker
+        worker.PLAN.update(version="1.0.7", upstream_commit="a" * 40)
+        for display in ("wayland-rpm", "wayland-kwin"):
+            with (
+                patch.object(worker, "binary_digest", return_value="unchanged"),
+                patch.object(worker.subprocess, "run") as launch,
+                patch.object(worker, "audit"),
+                patch.object(Path, "read_text", return_value="keep me"),
+                redirect_stdout(StringIO()),
+            ):
+                worker.exercise(display=display)
+            self.assertEqual(launch.call_count, 2)
+            shell, graphical = (call.args[0] for call in launch.call_args_list)
+            self.assertIn("/check/smoke.py", shell)
+            self.assertEqual(graphical[-1], "/check/desktop.py")
+            for argv in (shell, graphical):
+                self.assertEqual(argv[:4], ["runuser", "-u", "terncheck", "--"])
+                self.assertIn("XDG_RUNTIME_DIR=/exchange/wayland", argv)
+                self.assertEqual(
+                    [a for a in argv if a.startswith("WAYLAND_DISPLAY=")],
+                    ["WAYLAND_DISPLAY=" + display],
+                )
 
     def test_recorded_upgrade_requires_older_signed_release_and_matching_abi(self):
         target = self.worker.TARGET

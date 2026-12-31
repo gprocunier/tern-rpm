@@ -9,11 +9,13 @@ arch=${TARGET##*-}
 work=$(mktemp -d)
 label="tern-check-$$-${RANDOM}"
 side="$label-weston"
+kwin="$label-kwin"
 helper="$label-helper"
 volume="$label-vol"
+default_volume="$label-default-vol"
 cleanup() {
-    "$engine" rm -f "$label" "$side" >/dev/null 2>&1 || true
-    "$engine" volume rm "$volume" >/dev/null 2>&1 || true
+    "$engine" rm -f "$label" "$side" "$kwin" >/dev/null 2>&1 || true
+    "$engine" volume rm "$volume" "$default_volume" >/dev/null 2>&1 || true
     "$engine" image rm "$helper" >/dev/null 2>&1 || true
     rm -rf -- "$work"
 }
@@ -64,6 +66,18 @@ provision() {
     done
 }
 test_phase() { inside python3 -B /check/runtime.py "$1"; }
+wait_display() {
+    # The inner shell receives the socket name as its first argument.
+    # shellcheck disable=SC2016
+    inside bash -ec '
+        for i in {1..200}; do
+            if [[ -S /exchange/wayland/$1 ]]; then exit 0; fi
+            sleep 0.1
+        done
+        echo "Missing Wayland socket $1" >&2
+        exit 1
+    ' _ "$1"
+}
 "$engine" volume create "$volume" >/dev/null
 provision --pull=always -v "$volume:/exchange:z" "$image"
 test_phase prepare
@@ -72,13 +86,7 @@ test_phase prepare
     -v "$volume:/exchange:z" -e XDG_RUNTIME_DIR=/exchange/wayland "$helper" \
     weston --backend=headless --renderer=pixman --shell=kiosk-shell.so \
     --width=1360 --height=856 --socket=wayland-rpm --idle-time=0 >/dev/null
-inside bash -ec '
-    for i in {1..100}; do
-        if [[ -S /exchange/wayland/wayland-rpm ]]; then exit 0; fi
-        sleep 0.1
-    done
-    exit 1
-'
+wait_display wayland-rpm
 test_phase exercise
 "$engine" cp tests/lower.sh "$side:/tmp/lower.sh"
 "$engine" exec "$side" bash /tmp/lower.sh "$EXPECTED_VERSION"
@@ -87,11 +95,21 @@ test_phase prior
 prior_result=$(inside bash -ec 'if test -f /exchange/upgrade-result; then cat /exchange/upgrade-result; fi')
 test_phase smoke
 test_phase remove
-# Reuse only the pristine base image. Never share mutable layers, package
-# caches, fixture keys or the offline helper volume with the default install.
+# Reuse only the pristine base image. Keep package caches, users, signing
+# keys, desktop state and display sockets independent in the two roots.
 clean_image=$("$engine" inspect --format '{{.Image}}' "$label")
-"$engine" rm -f "$label" >/dev/null
-provision --pull=never "$clean_image"
+"$engine" rm -f "$label" "$side" >/dev/null
+"$engine" volume create "$default_volume" >/dev/null
+provision --pull=never -v "$default_volume:/exchange:z" "$clean_image"
+# KWin runs alongside the default install. Its KDE dependencies remain
+# outside the target root, just as Weston's did for the core installation.
+"$engine" run -d --name "$kwin" --network=none --user 1000:1000 \
+    --cap-drop=ALL --security-opt no-new-privileges -v "$default_volume:/exchange:z" \
+    -e XDG_RUNTIME_DIR=/exchange/wayland -e LIBGL_ALWAYS_SOFTWARE=1 "$helper" \
+    dbus-run-session -- /home/terncheck/kwin_wayland --virtual --width 1360 --height 856 \
+    --socket wayland-kwin --no-global-shortcuts --no-kactivities >/dev/null
+wait_display wayland-kwin
+"$engine" exec "$kwin" rpm -q kwin
 test_phase defaults
 python3 - "$work/plan.json" "$image" "$ubi" "$prior_result" <<'PY'
 import json, os, sys
@@ -100,8 +118,8 @@ plan=json.loads(Path(sys.argv[1]).read_text())
 name, url, nevra = (plan[k] for k in ("target","url","nevra"))
 message=f"### [{name}]({url})\n\n`{nevra}` on `{sys.argv[2]}`\n\n"
 message+=f"Build repositories — {plan['policy']}. No EPEL, WPE or WebKit in core tests.\n\n"
-message+="Passed RPM signing key, DNF origin, fresh install, CLI, shell, reconnect, desktop, Weston software rendering, signed lower-revision upgrade, removal and user data checks.\n"
-message+="\nA second clean root passed installation with default weak dependencies, a current-version upgrade, removal and repository disablement.\n"
+message+="Passed RPM signing key, DNF origin, fresh install, CLI, shell, reconnect, desktop, Weston, signed lower-revision upgrade, removal and user data checks.\n"
+message+="\nA second clean root passed installation with default weak dependencies, a current-version upgrade, CLI and KWin reattachment, removal, user data checks and repository disablement.\n"
 if sys.argv[4]:
     message+=f"\n{sys.argv[4]}.\n"
 else:
