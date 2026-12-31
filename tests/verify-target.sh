@@ -42,14 +42,13 @@ case $TARGET in
         fi ;;
     *) echo "Unknown target" >&2; exit 1 ;;
 esac
-"$engine" volume create "$volume" >/dev/null
-"$engine" run --pull=always -d --name "$label" --user 0:0 \
-    -v "$volume:/exchange:z" -e BASE_REPOS="$repos" -e UBI_ONLY="$ubi" \
-    "$image" sleep infinity >/dev/null
 inside() { "$engine" exec "$label" "$@"; }
-# The target container expands these variables.
-# shellcheck disable=SC2016
-inside bash -ec '
+provision() {
+    "$engine" run -d --name "$label" --user 0:0 \
+        -e BASE_REPOS="$repos" -e UBI_ONLY="$ubi" "$@" sleep infinity >/dev/null
+    # The target container expands these variables.
+    # shellcheck disable=SC2016
+    inside bash -ec '
     args=()
     if [[ -n $BASE_REPOS ]]; then args+=("--disablerepo=*" "--enablerepo=$BASE_REPOS"); fi
     dnf -q -y "${args[@]}" --setopt=install_weak_deps=False --setopt=gpgcheck=True \
@@ -58,12 +57,15 @@ inside bash -ec '
     chmod 1777 /exchange
     chown 1000:1000 /exchange/wayland
     chmod 0700 /exchange/wayland
-' _ "$plugin"
-"$engine" cp "$work/plan.json" "$label:/exchange/plan.json"
-for f in scripts/smoke.py tests/{runtime,desktop}.py; do
-    "$engine" cp "$f" "$label:/check/${f##*/}"
-done
+    ' _ "$plugin"
+    "$engine" cp "$work/plan.json" "$label:/exchange/plan.json"
+    for f in scripts/smoke.py tests/{runtime,desktop}.py; do
+        "$engine" cp "$f" "$label:/check/${f##*/}"
+    done
+}
 test_phase() { inside python3 -B /check/runtime.py "$1"; }
+"$engine" volume create "$volume" >/dev/null
+provision --pull=always -v "$volume:/exchange:z" "$image"
 test_phase prepare
 "$engine" build --quiet -t "$helper" - < tests/Helperfile
 "$engine" run -d --name "$side" --network=none --user 1000:1000 \
@@ -83,6 +85,12 @@ test_phase exercise
 test_phase upgrade
 test_phase smoke
 test_phase remove
+# Reuse only the pristine base image. Never share mutable layers, package
+# caches, fixture keys or the offline helper volume with the default install.
+clean_image=$("$engine" inspect --format '{{.Image}}' "$label")
+"$engine" rm -f "$label" >/dev/null
+provision --pull=never "$clean_image"
+test_phase defaults
 python3 - "$work/plan.json" "$image" "$ubi" <<'PY'
 import json, os, sys
 from pathlib import Path
@@ -91,6 +99,7 @@ name, url, nevra = (plan[k] for k in ("target","url","nevra"))
 message=f"### [{name}]({url})\n\n`{nevra}` on `{sys.argv[2]}`\n\n"
 message+=f"Build repositories — {plan['policy']}. No EPEL, WPE or WebKit in core tests.\n\n"
 message+="Passed RPM signing key, DNF origin, fresh install, CLI, shell, reconnect, desktop, Weston software rendering, signed lower-revision upgrade, removal and user data checks.\n"
+message+="\nA second clean root passed installation with default weak dependencies, a current-version upgrade, removal and repository disablement.\n"
 if sys.argv[3]=="1":
     message+="\n**UBI only. Full RHEL runtime verification is open.**\n"
 print(message)

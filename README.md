@@ -4,6 +4,8 @@
 
 Check [COPR builds](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/builds/) and [per-target verification](https://github.com/gprocunier/tern-rpm/actions/workflows/update-upstream.yml) before installing. A successful build alone says nothing about the DNF transaction. [targets.txt](targets.txt) is the authoritative list. The workflow derives its matrix from this file and compares it to the [project](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/).
 
+The [1.0.7-1 verification report](docs/verification-1.0.7-1.md) links the eight native builds, RPMs, checksums and installation tests. Both RHEL 10 RPMs passed the runtime suite in UBI 10. Full RHEL runtime checks remain open.
+
 ## Installation
 
 Install the COPR plugin for your distribution if it is missing.
@@ -71,6 +73,8 @@ The [COPR eligibility rules](https://docs.copr.fedorainfracloud.org/user_documen
 The verification matrix uses separate native Linux x86_64 and Arm64 runners. Each job checks the build ID, tag, target state, RPM metadata and full build logs (including the native compiler, locked offline flags, release commit and tests), then starts a fresh image, explicitly selects the chroot and checks the COPR key, signature, DNF origin of Tern and every new EL dependency, NEVRA, ELF machine, full commit, desktop entries and runtime dependencies. An unprivileged test user starts a shell, detaches and reconnects to the same process. A separate Weston compositor tests two actual graphical launches, including reattachment. These checks use software rendering. They do not exercise KDE, a physical GPU or optional browser engines.
 
 The `make_srpm` results can put only the local `rpmbuild -bs` step in `build.log.gz`. Verification reads `builder-live.log.gz` and `root.log.gz` together for the source and binary steps. DNF metadata may refer to a Pulp `Packages/t/` path or a per-build directory. The verifier checks the exact location for the selected chroot and compares the SHA-256 of the file fetched by DNF with the signed artifact in the specific build directory. Neither the downloaded reference file nor cached RPMs are passed to the clean root.
+
+Each job uses two independent containers made from the same freshly pulled image. The first disables weak dependencies to exercise the core package through graphical launch and upgrade. The second has no access to the upgrade fixture or its signing key. It uses the distribution's normal weak dependency policy for `dnf install tern`, checks a current-version `dnf upgrade tern`, removes the RPM and disables the project. Both installations must pass the same key, signature, digest, origin, repository and dependency checks.
 
 Upgrade coverage uses an unpublished, locally signed lower `Release: 0.1.test` of the same executable, made in a disposable offline helper, followed by a normal DNF upgrade from COPR. The fixture retains the verified RPM’s Vendor field so Rawhide’s vendor policy applies to an ordinary same-vendor upgrade. Its packager and temporary signing key identify the fixture as a local test. The test verifies revision replacement, signatures and user data preservation. It does not exercise configuration migration between two upstream versions. No test package or test signing key is published.
 

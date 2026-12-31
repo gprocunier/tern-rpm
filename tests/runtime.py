@@ -51,16 +51,17 @@ def run(*args, allow_failure=False, timeout=360):
     return result.stdout.strip()
 
 
-def dnf(*args, project=True, only=False):
+def dnf(*args, project=True, only=False, defaults=False):
     opts = [
         "dnf",
         "-y",
         "-q",
-        "--setopt=install_weak_deps=False",
         "--setopt=keepcache=True",
         "--setopt=localpkg_gpgcheck=True",
         "--setopt=gpgcheck=True",
     ]
+    if not defaults:
+        opts.append("--setopt=install_weak_deps=False")
     if REPOS or only:
         opts.append("--disablerepo=*")
         if not only:
@@ -171,7 +172,7 @@ def verify_signature(rpm, key):
         return fingerprints[0]
 
 
-def prepare():
+def install(*, defaults=False):
     check(not Path("/usr/bin/tern").exists() and not run("rpm", "-qa", "tern"), "Contaminated image")
     run("dnf", "clean", "all")
     for attempt in range(4):
@@ -213,12 +214,16 @@ def prepare():
     run("rpmkeys", "--import", keyfile)
     print(f"Project key {fpr} from {KEY}", flush=True)
     before = audit()
-    dnf("install", "tern")
+    dnf("install", "tern", defaults=defaults)
     verify_installed()
     installed = audit() - before
     print(f"Installed {len(installed)} package(s) including {PLAN['nevra']} using {REPOS or 'Fedora'}")
     check("tern" in installed, "DNF did not install tern")
     audit_transaction(installed)
+
+
+def prepare():
+    install()
     run("useradd", "-m", "-u", "1000", "-s", "/bin/bash", USER)
     run("runuser", "-u", USER, "--", "mkdir", "-p", SENTINEL.parent)
     run("runuser", "-u", USER, "--", "sh", "-c", 'echo "keep me" > "$1"', "_", SENTINEL)
@@ -336,8 +341,7 @@ def upgrade():
     print("DNF upgrade from signed local Release 0.1.test passed")
 
 
-def remove():
-    dnf("remove", "tern")
+def check_removed():
     check(not run("rpm", "-qa", "tern"), "Package still installed")
     audit()
     for path in [
@@ -347,8 +351,28 @@ def remove():
     ]:
         check(not os.path.lexists(path), f"Removal left {path}")
     check(not list(Path("/usr/share/icons/hicolor").glob("*/apps/so.stencil.tern.png")), "Stale icons")
+
+
+def remove():
+    dnf("remove", "tern")
+    check_removed()
     check(SENTINEL.read_text().strip() == "keep me", "Uninstall deleted user data")
     print("Removal and user-data preservation passed")
+
+
+def check_defaults():
+    """Repeat the documented transaction in a second fresh root with distro defaults."""
+    check(not (WORK / "lower.rpm").exists(), "Test fixture present in the default install root")
+    install(defaults=True)
+    repo = repository()
+    dnf("upgrade", "tern", defaults=True)
+    check(run("rpm", "-q", "tern") == PLAN["nevra"], "Wrong RPM after a current-version upgrade")
+    check(not run("rpm", "-V", "tern"), "Changed files after a current-version upgrade")
+    dnf("remove", "tern", defaults=True)
+    check_removed()
+    run("dnf", "-y", "copr", "disable", PROJECT)
+    check(repo not in run("dnf", "-q", "repolist", "--enabled"), "Repository still enabled")
+    print("Fresh DNF install with default weak dependencies, update, remove and disable passed")
 
 
 if __name__ == "__main__":
@@ -358,4 +382,5 @@ if __name__ == "__main__":
         "upgrade": upgrade,
         "smoke": lambda: exercise(False),
         "remove": remove,
+        "defaults": check_defaults,
     }[sys.argv[1]]()

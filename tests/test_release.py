@@ -172,6 +172,34 @@ def local_git(*args):
 
 
 class LocalPublication(unittest.TestCase):
+    def check_schedule_maintenance(self, release):
+        """Exercise the keepalive against the local Git remote and the real signed fixture."""
+        ref = release["tag"]
+        before = local_git("ls-remote", "--tags", "origin")
+        last_commit = int(local_git("log", "-1", "--format=%ct"))
+        with (
+            patch.dict(os.environ, GITHUB_EVENT_NAME="schedule"),
+            patch.object(updater.time, "time", return_value=last_commit + 44 * 86400) as now,
+        ):
+            self.assertEqual(updater.calculate()["maintenance"], "false")
+            now.return_value = last_commit + 46 * 86400
+            with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"):
+                self.assertEqual(updater.calculate()["maintenance"], "false")
+            plan = updater.calculate()
+            self.assertEqual(plan["maintenance"], "true")
+            self.assertEqual(plan["missing"], "false")
+            os.environ.update({"TEST_" + key.upper(): val for key, val in plan.items()})
+            with redirect_stdout(StringIO()):
+                updater.publish()
+            self.assertEqual(local_git("ls-remote", "--tags", "origin"), before)
+            self.assertEqual(local_git("rev-parse", "HEAD^"), local_git("rev-parse", ref))
+            self.assertEqual(local_git("rev-parse", "HEAD^{tree}"), release["tree"])
+            self.assertEqual(
+                local_git("ls-remote", "origin", "refs/heads/main").split()[0],
+                local_git("rev-parse", "HEAD"),
+            )
+            self.assertEqual(updater.current_tag(), ref)
+
     def test_tree_pins_interrupted_publish_replay_and_no_retag(self):
         # All writes are confined to throwaway local Git repositories.
         with tempfile.TemporaryDirectory() as tmp, chdir(tmp), patch.dict(os.environ, {}, clear=False):
@@ -262,6 +290,7 @@ class LocalPublication(unittest.TestCase):
                     self.assertEqual(second["missing"], "false")
                     self.assertEqual(second["tree"], plan["tree"])
                     self.assertEqual(local_git("ls-remote", "--tags", "origin").count("refs/tags/"), 2)
+                    self.check_schedule_maintenance(second)
                     Path("rpm-ownership.patch").write_text("unreleased fixture change")
                     local_git("add", "rpm-ownership.patch")
                     local_git("commit", "-m", "Change input without revision")
