@@ -118,6 +118,11 @@ def inventory(prune=False):
                 f"Review package licensing in {path}",
             )
     require("LICENSE" in assets and "app/tern-icons/NOTICE.md" in assets, "Missing core asset rights")
+    # Pin the reviewed Octicons artwork and our replacements for both GitLab marks.
+    for name in ("github", "gitlab", "provider-gitlab-duo"):
+        file = Path(f"app/tern-icons/svg/{name}.svg")
+        if file.is_file():
+            assets[file.as_posix()] = digest(file)
     return {
         "notices_and_fonts": assets,
         "crate_licenses": {pkg: sorted(ids) for pkg, ids in licenses.items()},

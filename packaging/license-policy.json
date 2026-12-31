@@ -1025,6 +1025,9 @@
     "keccak": [
       "Apache-2.0 OR MIT"
     ],
+    "kem": [
+      "Apache-2.0 OR MIT"
+    ],
     "khronos-egl": [
       "MIT/Apache-2.0"
     ],
@@ -1167,6 +1170,9 @@
       "MIT"
     ],
     "ml-dsa": [
+      "Apache-2.0 OR MIT"
+    ],
+    "ml-kem": [
       "Apache-2.0 OR MIT"
     ],
     "mlua": [
@@ -1855,6 +1861,9 @@
       "MIT OR Apache-2.0"
     ],
     "sha2": [
+      "MIT OR Apache-2.0"
+    ],
+    "sha3": [
       "MIT OR Apache-2.0"
     ],
     "shake": [
@@ -2619,7 +2628,10 @@
   },
   "notices_and_fonts": {
     "LICENSE": "048c9ebb09976a1c2e895d23f91dbe9114bd7858bfd7ff3b6a8f957feccbdfeb",
-    "app/tern-icons/NOTICE.md": "6ef7e9b19fac729007aa6f4e092bfe866a715ccf214d31ec29b499460dd0315e",
+    "app/tern-icons/NOTICE.md": "cd674ec7f783c158b1c41f9546391d2a67896f76d4c86fa4dd164d178d22222c",
+    "app/tern-icons/svg/github.svg": "377ce3c0dd6181e4350bdc9816a3e6440f0f33ca9dafa3eeabbf837976fdf11f",
+    "app/tern-icons/svg/gitlab.svg": "494aca0ab34ae5a2b603820a409eae5b73b56df3e97d5718a449ed20a66abca5",
+    "app/tern-icons/svg/provider-gitlab-duo.svg": "494aca0ab34ae5a2b603820a409eae5b73b56df3e97d5718a449ed20a66abca5",
     "app/tern-prompt/NOTICE.md": "ee666333545adac6a71dec45c410f21af4126dac85f815e41c1a30046070de9d",
     "app/tern/themes/NOTICE.md": "d6cc9ad1dcb7be5188ce94e1ebb402d8f95ed9ec25a9a831fd76c4e1981d95cc",
     "lib/canvas/src/ink/NOTICE.md": "280f07945bdccadc38177756a0172f9e580a06ab1bf5700c05125677189167a9",

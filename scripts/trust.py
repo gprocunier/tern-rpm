@@ -161,6 +161,16 @@ def upstream_key_checks(files):
         require(b"stencil.build-manifest.v1\\n" in files[name], f"Review signing context in {name}")
 
 
+def replace_icon(relative, notice):
+    # Tern 1.0.8 adds a monochrome derivative of the unlisted GitLab Duo
+    # artwork. Keep the same generic replacement for the two spellings.
+    if relative == "app/tern-icons/svg/gitlab.svg":
+        return True
+    if not re.fullmatch(r"app/tern-icons/svg/provider-[^/]+\.svg", relative):
+        return False
+    return b"| `" + PurePosixPath(relative).name.encode() + b"` |" not in notice
+
+
 def prepare_archive(source, commit, dest, expected):
     """Hash the original, then emit a deterministic source tar without unlicensed brand artwork."""
     require(digest(source) == expected, "Upstream archive digest mismatch")
@@ -204,11 +214,9 @@ def prepare_archive(source, commit, dest, expected):
                 require(data and entry.size < 16 * 1024 * 1024, f"Invalid {relative}")
                 inputs[relative] = data.read()
                 data = io.BytesIO(inputs[relative])
-            if re.fullmatch(r"app/tern-icons/svg/provider-[^/]+\.svg", relative):
-                notice = inputs.get("app/tern-icons/NOTICE.md", b"")
-                if b"| `" + PurePosixPath(relative).name.encode() + b"` |" not in notice:
-                    icon = (ROOT / "packaging/provider.svg").read_bytes()
-                    data, entry.size = io.BytesIO(icon), len(icon)
+            if replace_icon(relative, inputs.get("app/tern-icons/NOTICE.md", b"")):
+                icon = (ROOT / "packaging/provider.svg").read_bytes()
+                data, entry.size = io.BytesIO(icon), len(icon)
             entry.uid = entry.gid = entry.mtime = 0
             entry.uname = entry.gname = ""
             entry.pax_headers.clear()

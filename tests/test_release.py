@@ -1,4 +1,4 @@
-"""Offline tests. Both metadata fixtures are verbatim signed upstream releases."""
+"""Offline tests using verbatim signed upstream release metadata."""
 
 import importlib.util
 import os
@@ -29,6 +29,7 @@ FIXTURES = BASE / "tests/fixtures"
 COMMITS = {
     "1.0.6": "d6485d8bb7d52c5ab791ce0daf5b822bf8baf749",
     "1.0.7": "e66a2e03e3953996fdecf3edcadeae647b37aa78",
+    "1.0.8": "17a8e817a18b5f6e85438fd484e678fdceae648a",
 }
 
 
@@ -43,7 +44,7 @@ def metadata(version, commit, dest):
 
 
 class Provenance(unittest.TestCase):
-    def test_both_signed_releases(self):
+    def test_signed_releases(self):
         for version, commit in COMMITS.items():
             trust.verify_manifest(FIXTURES / version, version, commit)
 
@@ -93,6 +94,14 @@ class Provenance(unittest.TestCase):
                 trust.prepare_archive(archive, COMMITS["1.0.7"], clean, "a" * 64)
             with self.assertRaisesRegex(ValueError, "Cargo.lock"):
                 trust.prepare_archive(archive, COMMITS["1.0.7"], clean, trust.digest(archive))
+
+    def test_provider_replacement_also_applies_to_unlisted_derivative(self):
+        notice = b"| `provider-github-copilot.svg` | `githubcopilot` |"
+        prefix = "app/tern-icons/svg/"
+        for name in ("gitlab.svg", "provider-gitlab-duo.svg", "provider-new.svg"):
+            self.assertTrue(trust.replace_icon(prefix + name, notice))
+        for name in ("github.svg", "provider-github-copilot.svg", "tern.svg"):
+            self.assertFalse(trust.replace_icon(prefix + name, notice))
 
     def test_licensing_change(self):
         reviewed = {"notices_and_fonts": {"LICENSE": "aaa"}, "crate_licenses": {"test": ["MIT"]}}
