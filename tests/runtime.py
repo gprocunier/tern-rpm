@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 from smoke import check
@@ -286,7 +287,8 @@ def binary_digest():
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def exercise(gui=True):
+def exercise(gui=True, release=None):
+    release = release or PLAN
     env = [
         "runuser",
         "-u",
@@ -305,8 +307,8 @@ def exercise(gui=True):
             "-B",
             "/check/smoke.py",
             "/usr/bin/tern",
-            PLAN["version"],
-            PLAN["upstream_commit"],
+            release["version"],
+            release["upstream_commit"],
             ARCH,
         ],
         check=True,
@@ -343,6 +345,49 @@ def upgrade():
     verify_installed()
     audit_transaction((audit() - before) | {"tern"})
     print("DNF upgrade from signed local Release 0.1.test passed")
+
+
+def prior_upgrade():
+    """Also test a real earlier stable release while COPR retains the signed RPM."""
+    old = PLAN.get("previous")
+    if not old:
+        print("No earlier published fixture for this distro and architecture")
+        return
+    filename = old["nevra"] + ".rpm"
+    url = BASE + f"{old['build']:08d}-tern/" + filename
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / filename
+        try:
+            with urlopen(url, timeout=150) as reply, path.open("wb") as stream:
+                check(reply.url.startswith("https://"), "Insecure prior RPM redirect")
+                while chunk := reply.read(1024 * 1024):
+                    stream.write(chunk)
+                    check(stream.tell() <= 512 * 1024 * 1024, "Unexpected prior RPM size")
+        except HTTPError as exc:
+            exc.close()
+            if exc.code in (404, 410):
+                print(f"::warning::Previous {filename} unavailable. Only lower test revision covered.")
+                return
+            raise
+        with path.open("rb") as source:
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
+        check(digest == old["sha256"], "Wrong digest of earlier published RPM")
+        check(verify_signature(path, "/tmp/project.gpg") == PLAN["key"], "Wrong prior RPM key")
+        query = "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}"
+        check(run("rpm", "-qp", "--qf", query, path) == old["nevra"], "Wrong prior RPM identity")
+        dnf("downgrade", str(path))
+    check(run("rpm", "-q", "--qf", query, "tern") == old["nevra"], "Failed to install prior release")
+    check(not run("rpm", "-V", "tern"), "Modified prior release")
+    exercise(False, old)
+    dnf("clean", "packages")
+    before = audit()
+    dnf("upgrade", "tern")
+    verify_installed()
+    audit_transaction((audit() - before) | {"tern"})
+    check(SENTINEL.read_text().strip() == "keep me", "Lost data during version upgrade")
+    result = f"DNF upgrade from signed {old['nevra']} to {PLAN['nevra']} passed"
+    print(result, flush=True)
+    (WORK / "upgrade-result").write_text(result)
 
 
 def check_removed():
@@ -384,6 +429,7 @@ if __name__ == "__main__":
         "prepare": prepare,
         "exercise": exercise,
         "upgrade": upgrade,
+        "prior": prior_upgrade,
         "smoke": lambda: exercise(False),
         "remove": remove,
         "defaults": check_defaults,

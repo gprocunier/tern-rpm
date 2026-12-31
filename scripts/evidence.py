@@ -10,7 +10,37 @@ from pathlib import Path
 
 from copr_state import RESULTS, artifact, build_url, release_files, targets, verify_logs
 from installed_evidence import lookup
-from trust import ROOT, pins, require
+from trust import ROOT, SHA256, VERSION, pins, require, verify_manifest
+
+
+def previous_release(data, target, nevra, root=ROOT / "tests/fixtures"):
+    """Select an older, recorded COPR artifact for the same distro ABI and architecture."""
+    current = tuple(map(int, data["version"].split(".")))
+    choices = {}
+    suffix = nevra.rsplit(".", 2)[-2:]
+    for path in root.glob("*/published.json"):
+        record = json.loads(path.read_text())
+        version = record["version"]
+        require(path.parent.name == version and re.fullmatch(VERSION, version), "Bad prior version")
+        rank = tuple(map(int, version.split(".")))
+        if rank >= current or target not in record["packages"]:
+            continue
+        old = record["packages"][target]
+        rev, bid = record["release"], record["build"]
+        require(type(rev) is int and type(bid) is int and min(rev, bid) > 0, "Bad prior build")
+        if old["nevra"].rsplit(".", 2)[-2:] != suffix:
+            continue
+        expected = f"tern-{version}-{rev}." + ".".join(suffix)
+        require(old["nevra"] == expected and re.fullmatch(SHA256, old["sha256"]), "Bad prior RPM")
+        verify_manifest(path.parent, version, record["upstream_commit"])
+        choices[rank] = dict(
+            version=version,
+            upstream_commit=record["upstream_commit"],
+            nevra=expected,
+            sha256=old["sha256"],
+            build=bid,
+        )
+    return choices[max(choices)] if choices else None
 
 
 def main():
@@ -56,6 +86,7 @@ def main():
         build=bid,
         key=fingerprint,
         installed_test=installed_test,
+        previous=previous_release(data, target, nevra),
         policy=policy,
         results=RESULTS,
         url=build_url(bid),

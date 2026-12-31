@@ -83,6 +83,8 @@ test_phase exercise
 "$engine" cp tests/lower.sh "$side:/tmp/lower.sh"
 "$engine" exec "$side" bash /tmp/lower.sh "$EXPECTED_VERSION"
 test_phase upgrade
+test_phase prior
+prior_result=$(inside bash -ec 'if test -f /exchange/upgrade-result; then cat /exchange/upgrade-result; fi')
 test_phase smoke
 test_phase remove
 # Reuse only the pristine base image. Never share mutable layers, package
@@ -91,7 +93,7 @@ clean_image=$("$engine" inspect --format '{{.Image}}' "$label")
 "$engine" rm -f "$label" >/dev/null
 provision --pull=never "$clean_image"
 test_phase defaults
-python3 - "$work/plan.json" "$image" "$ubi" <<'PY'
+python3 - "$work/plan.json" "$image" "$ubi" "$prior_result" <<'PY'
 import json, os, sys
 from pathlib import Path
 plan=json.loads(Path(sys.argv[1]).read_text())
@@ -100,6 +102,10 @@ message=f"### [{name}]({url})\n\n`{nevra}` on `{sys.argv[2]}`\n\n"
 message+=f"Build repositories — {plan['policy']}. No EPEL, WPE or WebKit in core tests.\n\n"
 message+="Passed RPM signing key, DNF origin, fresh install, CLI, shell, reconnect, desktop, Weston software rendering, signed lower-revision upgrade, removal and user data checks.\n"
 message+="\nA second clean root passed installation with default weak dependencies, a current-version upgrade, removal and repository disablement.\n"
+if sys.argv[4]:
+    message+=f"\n{sys.argv[4]}.\n"
+else:
+    message+="\nNo matching archived version tested. The signed lower test revision passed.\n"
 if check := plan.get("installed_test"):
     message+=f"\n[Native RHEL Mock test]({check['url']}) matched the signed header and passed the parent-repo installation, nine loader checks, PTY and Mutter Wayland reattachment.\n"
 if sys.argv[3]=="1":

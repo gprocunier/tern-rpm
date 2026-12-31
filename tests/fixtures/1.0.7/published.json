@@ -1,0 +1,40 @@
+{
+  "version": "1.0.7",
+  "release": 1,
+  "build": 11623317,
+  "upstream_commit": "e66a2e03e3953996fdecf3edcadeae647b37aa78",
+  "packages": {
+    "fedora-45-x86_64": {
+      "nevra": "tern-1.0.7-1.fc45.x86_64",
+      "sha256": "261d7feee90bc1317fe8ac9eb733e7445374b82e086a9176a02050f9afea893a"
+    },
+    "fedora-45-aarch64": {
+      "nevra": "tern-1.0.7-1.fc45.aarch64",
+      "sha256": "9ae3aae3493aec709a551da7b622b17df27810b04a009d7a48df7c99c36e3f6d"
+    },
+    "fedora-rawhide-x86_64": {
+      "nevra": "tern-1.0.7-1.fc46.x86_64",
+      "sha256": "1dd694ac7f0f7aa0cc1d5336df893d8b65d508eb6b53e7bb62d16d5c980b4ec5"
+    },
+    "fedora-rawhide-aarch64": {
+      "nevra": "tern-1.0.7-1.fc46.aarch64",
+      "sha256": "303050afd271691d97adf216e8cbdc1de808627f22669c3c13792508d3948213"
+    },
+    "centos-stream-10-x86_64": {
+      "nevra": "tern-1.0.7-1.el10.x86_64",
+      "sha256": "cf0f0acaadf19fac54cc75e6ab828fd8b7ac2cc90b243fa6ec1025b0eeadf734"
+    },
+    "centos-stream-10-aarch64": {
+      "nevra": "tern-1.0.7-1.el10.aarch64",
+      "sha256": "014b942ad858c284c58aaa1d8eb6c24ece7609409cb070e79033308f292a12f8"
+    },
+    "rhel-10-x86_64": {
+      "nevra": "tern-1.0.7-1.el10.x86_64",
+      "sha256": "ac4ba7409191305774981ac4590d40a77fec7a336540fb9021e67a474e865337"
+    },
+    "rhel-10-aarch64": {
+      "nevra": "tern-1.0.7-1.el10.aarch64",
+      "sha256": "22f1700838f80873f5bc0566f7ed5c63b5545129c81cef9c926d3d126a01adbf"
+    }
+  }
+}
