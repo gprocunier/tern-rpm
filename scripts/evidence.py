@@ -18,7 +18,8 @@ def previous_release(data, target, nevra, root=ROOT / "tests/fixtures"):
     current = (*map(int, data["version"].split(".")), int(data["release"]))
     choices = {}
     suffix = nevra.rsplit(".", 2)[-2:]
-    for path in root.glob("*/published.json"):
+    # Packaging revisions share the signed manifest for one upstream version.
+    for path in root.glob("*/published*.json"):
         record = json.loads(path.read_text())
         version = record["version"]
         require(path.parent.name == version and re.fullmatch(VERSION, version), "Bad prior version")
@@ -26,6 +27,8 @@ def previous_release(data, target, nevra, root=ROOT / "tests/fixtures"):
             continue
         rev, bid = record["release"], record["build"]
         require(type(rev) is int and type(bid) is int and min(rev, bid) > 0, "Bad prior build")
+        expected_name = "published.json" if rev == 1 else f"published-{rev}.json"
+        require(path.name == expected_name, "Bad prior release filename")
         rank = (*map(int, version.split(".")), rev)
         if rank >= current:
             continue

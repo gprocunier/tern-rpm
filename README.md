@@ -4,7 +4,7 @@
 
 Check [COPR builds](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/builds/) and [per-target verification](https://github.com/gprocunier/tern-rpm/actions/workflows/update-upstream.yml) before installing. A successful build alone says nothing about the DNF transaction. [targets.txt](targets.txt) is the authoritative list. The workflow derives its matrix from this file and compares it to the [project](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/).
 
-The [1.0.8-1 verification report](docs/verification-1.0.8-1.md) links the eight signed RPMs, native build logs and installation tests, including upgrades from [1.0.7-1](docs/verification-1.0.7-1.md). Both architectures passed [native RHEL 10 installation, shell and Wayland tests](docs/verification-1.0.8-1.md#native-rhel-installation) in COPR. The hosted RHEL jobs remain red because direct COPR plugin use, upgrades and removal have only been verified in UBI 10 for these RPMs. [Full RHEL verification](#local-development) requires an entitled environment.
+The [1.0.8-2 verification report](docs/verification-1.0.8-2.md) links the eight signed RPMs, native build logs, browser checks and upgrades from [1.0.8-1](docs/verification-1.0.8-1.md). Both architectures passed [native RHEL 10 installation, shell and Wayland tests](docs/verification-1.0.8-2.md#native-rhel-installation) in COPR. The hosted RHEL jobs remain red because direct COPR plugin use, upgrades and removal have only been verified in UBI 10 for these RPMs. [Full RHEL verification](#local-development) requires an entitled environment.
 
 ## Installation
 
@@ -169,7 +169,7 @@ Do not retry a deterministic build failure unchanged. Correct the packaging and 
 
 [COPR subprojects](https://docs.copr.fedorainfracloud.org/user_documentation.html#subprojects) can use packages from the main project while keeping their output separate. The small `tern-installed-tests` SRPM includes source and signed-package metadata. It depends on the exact Tern release from the parent project. Its offline tests run as the unprivileged Mock build user. The project does not publish this auxiliary package to Tern users.
 
-The [1.0.8-1 test build 11625440](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11625440/) and the [1.0.7-1 test build 11623546](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11623546/) both used this procedure. To run this additional test for another release from an authenticated workstation, first verify that both RHEL chroots succeeded in the same parent build and have no matching test running or completed. Set `parent` to that release build ID. Use the Tern build ID, never a test build ID. Both examples have already passed.
+The [1.0.8-2 test build 11643159](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11643159/) and the [1.0.8-1 test build 11625440](https://copr.fedorainfracloud.org/coprs/greg-at-redhat/tern/build/11625440/) both used this procedure. To run this additional test for another release from an authenticated workstation, first verify that both RHEL chroots succeeded in the same parent build and have no matching test running or completed. Set `parent` to that release build ID. Use the Tern build ID, never a test build ID. Both examples have already passed.
 
 ```bash
 : "${parent:?Set parent to the new release build ID}"

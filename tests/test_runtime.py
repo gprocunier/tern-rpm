@@ -166,6 +166,13 @@ class RuntimePolicy(unittest.TestCase):
         self.assertEqual(previous["nevra"], "tern-1.0.8-1.fc45.x86_64")
         self.assertEqual(previous["build"], 11624488)
 
+    def test_next_update_uses_latest_packaging_revision_for_upgrade(self):
+        previous = evidence.previous_release(
+            {"version": "1.0.8", "release": "3"}, "fedora-45-x86_64", "tern-1.0.8-3.fc45.x86_64"
+        )
+        self.assertEqual(previous["nevra"], "tern-1.0.8-2.fc45.x86_64")
+        self.assertEqual(previous["build"], 11640004)
+
     def test_recorded_upgrade_requires_older_signed_release_and_matching_abi(self):
         target = self.worker.TARGET
         nevra = "tern-1.0.8-1.el10.aarch64"
