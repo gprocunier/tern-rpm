@@ -21,7 +21,7 @@ bash scripts/unpack-rust.sh "$sources" "$top/rust" "$(uname -m)"
 export PATH="$top/rust/bin:$PATH" CARGO_HOME="$top/cargo" CARGO_NET_RETRY=5
 export CARGO_NET_GIT_FETCH_WITH_CLI=false CARGO_INCREMENTAL=0
 export CARGO_HTTP_TIMEOUT=180
-cp rpm-ownership.patch "$sources/"
+cp rpm-ownership.patch el10-browser.patch "$sources/"
 cp -a verification/. "$top/rpm/verification/"
 cp "$sources/channel-rust-nightly.toml" "$top/rpm/verification/"
 cp -a packaging "$top/rpm/"
@@ -32,6 +32,7 @@ cd "$top"
 tar --no-same-owner -xf "$sources/tern-$commit-linux.tar"
 cd "tern-$commit"
 patch --dry-run --fuzz=0 -p1 < "$sources/rpm-ownership.patch"
+patch --dry-run --fuzz=0 -p1 < "$sources/el10-browser.patch"
 bash "$root/packaging/test-fixtures.sh" --dry-run
 python3 "$root/scripts/linux-inputs.py"
 export CARGO_RESOLVER_LOCKFILE_PATH="$PWD/rpm-inputs/Cargo.lock"
@@ -50,7 +51,7 @@ done
 pack=(tar --sort=name --format=gnu --mtime=@0 --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w')
 "${pack[@]}" -cf - rpm-crates rpm-inputs | zstd -q -T2 -5 -o "$sources/tern-vendor.tar.zst"
 cd "$sources"
-sha256sum tern-vendor.tar.zst rpm-ownership.patch > "$top/rpm/verification/prepared.sha256"
+sha256sum tern-vendor.tar.zst rpm-ownership.patch el10-browser.patch > "$top/rpm/verification/prepared.sha256"
 cd "$top"
 "${pack[@]}" -cf - rpm | gzip -n > "$sources/tern-packaging.tar.gz"
 cp "$spec" SPECS/tern.spec

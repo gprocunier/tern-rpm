@@ -60,6 +60,7 @@ def inspect_log(log, target, release_id, data, nevra):
     for expected in (
         f"tern {version} ({commit[:7]}) ELF {arch} full commit {commit}",
         "PTY output, client detach, reconnect, same PID and shell state passed",
+        "EL 10 directs web links to the default browser",
         "Wayland frame, shell command and graphical reattach to the same PID passed",
         "Installed Tern passed native CLI and Mutter tests",
     ):

@@ -3,6 +3,7 @@
 
 import json
 import os
+import platform
 import re
 import subprocess
 import tempfile
@@ -36,6 +37,52 @@ def finish_session(window, socket, cli):
     # daemon. Two abrupt exits in a row engage Tern's crash-loop protection.
     cli("daemon", "stop", "--socket", str(socket))
     check(window.wait(timeout=30) == 0, "Tern did not exit cleanly")
+
+
+def exercise_browser(cli, owner, directory):
+    """Load a local page in a native browser block without network access."""
+    page = directory / "browser.html"
+    page.write_text(
+        "<!doctype html><title>Loading</title><p>RPM browser test</p>"
+        '<script>document.title = "Tern browser ready"</script>'
+    )
+
+    def browser(op, **fields):
+        result = json.loads(cli("browser", json.dumps({"op": op, **fields}), "--timeout", "15"))
+        check("ok" in result, f"Browser {op} failed: {result.get('error')}")
+        return result["ok"]
+
+    block = browser("open", owner=int(owner), url=page.as_uri(), show=False)["block"]
+
+    def ready():
+        state = browser("state", block=block)
+        check(not state.get("error"), f"Browser load failed: {state.get('error')}")
+        return not state["loading"] and state["title"] == "Tern browser ready"
+
+    try:
+        wait_for(ready, "Embedded browser did not run the local page's script", timeout=30)
+    finally:
+        browser("close", block=block)
+    print("Embedded browser loaded local HTML and executed JavaScript")
+
+
+def check_external_links(cli, owner):
+    # A docked HTTP(S) request follows the link preference. In external mode
+    # Tern tells the caller to use the desktop browser before loading the URL.
+    request = dict(op="open", owner=int(owner), url="https://example.invalid/", how="beside")
+    try:
+        cli("browser", json.dumps(request), "--timeout", "15")
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode != 1 or not exc.stdout:
+            raise
+        error = json.loads(exc.stdout)["error"]
+        check(
+            error["kind"] == "unsupported" and "default browser" in error["message"],
+            f"Unexpected browser error: {error}",
+        )
+    else:
+        raise RuntimeError("EL 10 attempted to open an embedded browser by default")
+    print("EL 10 directs web links to the default browser")
 
 
 def main():
@@ -123,6 +170,10 @@ def exercise_window(socket):
             check(
                 block in blocks() and ask("reattached") == pid, "Graphical reattach changed the shell"
             )
+            if platform.freedesktop_os_release()["ID"] == "fedora":
+                exercise_browser(cli, block, Path(tmp))
+            else:
+                check_external_links(cli, block)
             for where in (".local/bin/tern", ".local/share/applications/so.stencil.tern*.desktop"):
                 check(not list(home.glob(where)), "Unexpected local desktop integration")
             finish_session(gui, socket, cli)

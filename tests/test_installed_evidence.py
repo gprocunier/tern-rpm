@@ -36,6 +36,7 @@ class InstalledEvidence(unittest.TestCase):
                 f"tern {VERSION} ({COMMIT[:7]}) ELF aarch64 full commit {COMMIT}",
                 *[f"Native interface OK {name} symbol" for name in evidence.LIBS],
                 "PTY output, client detach, reconnect, same PID and shell state passed",
+                "EL 10 directs web links to the default browser",
                 "Wayland frame, shell command and graphical reattach to the same PID passed",
                 "Installed Tern passed native CLI and Mutter tests",
             ]
@@ -57,6 +58,7 @@ class InstalledEvidence(unittest.TestCase):
             ("redhat-release", "centos-stream-release"),
             ("libEGL.so.1", "libmissing.so.1"),
             ("Wayland frame", "omitted"),
+            ("EL 10 directs web links", "omitted"),
             ("PTY output", "omitted"),
             (HEADER, "abc"),
             ("ELF aarch64", "ELF x86_64"),

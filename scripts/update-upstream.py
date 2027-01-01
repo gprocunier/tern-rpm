@@ -43,6 +43,7 @@ BUILD_PATHS = [
     ".copr",
     "packaging",
     "rpm-ownership.patch",
+    "el10-browser.patch",
     "LICENSE",
     "stencil-release.pem",
     "verification",

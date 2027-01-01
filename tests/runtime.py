@@ -29,6 +29,7 @@ PROJECT = "greg-at-redhat/tern"
 BASE = PLAN["results"] + TARGET + "/"
 KEY = PLAN["results"] + "pubkey.gpg"
 TARGET_RPM = PLAN["nevra"] + ".rpm"
+WEBKIT = "libwebkit2gtk-4.1.so.0()(64bit)"
 DISTRIBUTION = platform.freedesktop_os_release()
 IS_UBI = os.getenv("UBI_ONLY") == "1"
 REPOS = os.environ.get("BASE_REPOS", "")
@@ -113,11 +114,11 @@ def audit():
     dist = (".el" if REPOS else ".fc") + version
     check(PLAN["nevra"].endswith(f"{dist}.{ARCH}"), "RPM and test distribution differ")
     installed = run("rpm", "-qa", "--queryformat", "%{NAME}\n").splitlines()
-    check(
-        not any(re.match(r"(?:webkit|wpe|libwpe)", p, re.IGNORECASE) for p in installed),
-        "Unexpected optional WebKit/WPE in core test root",
-    )
     if REPOS:
+        check(
+            not any(re.match(r"(?:webkit|wpe|libwpe)", p, re.IGNORECASE) for p in installed),
+            "Unexpected browser engine in the EL 10 root",
+        )
         enabled = dnf("repolist", "--enabled")
         check(
             not re.search(r"\b(?:epel|crb|codeready)\b", enabled, re.IGNORECASE),
@@ -243,6 +244,18 @@ def prepare():
         file.chmod(0o644)
 
 
+def verify_requirements(requirements):
+    check(not any("epel" in req.lower() for req in requirements), "Unexpected EPEL requirement")
+    if TARGET.startswith("fedora-"):
+        check(WEBKIT in requirements, "Missing hard WebKitGTK 4.1 requirement")
+        check(run("rpm", "-q", "--whatprovides", WEBKIT), "Missing WebKitGTK 4.1 provider")
+    else:
+        check(
+            not any(re.search("webkit|wpe", req, re.IGNORECASE) for req in requirements),
+            "Unavailable EL 10 browser dependency",
+        )
+
+
 def verify_installed():
     actual = run("rpm", "-q", "--qf", "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}", "tern")
     check(actual == PLAN["nevra"], "Wrong installed NEVRA " + actual)
@@ -269,12 +282,7 @@ def verify_installed():
         check(header == native["header"], "Signed DNF package differs from the native RHEL install")
         print(f"DNF signed header matches native RHEL installation {header}", flush=True)
     requirements = run("rpm", "-q", "--requires", "tern").splitlines()
-    check(
-        not any(
-            re.search("epel|webkit|wpe", requirement, re.IGNORECASE) for requirement in requirements
-        ),
-        "Unexpected generated library or repository dependency",
-    )
+    verify_requirements(requirements)
     for desktop in ("so.stencil.tern", "so.stencil.tern.url"):
         run("desktop-file-validate", "/usr/share/applications/" + desktop + ".desktop")
     check(

@@ -117,7 +117,11 @@ from pathlib import Path
 plan=json.loads(Path(sys.argv[1]).read_text())
 name, url, nevra = (plan[k] for k in ("target","url","nevra"))
 message=f"### [{name}]({url})\n\n`{nevra}` on `{sys.argv[2]}`\n\n"
-message+=f"Build repositories — {plan['policy']}. No EPEL, WPE or WebKit in core tests.\n\n"
+message+=f"Build repositories — {plan['policy']}.\n\n"
+if name.startswith("fedora-"):
+    message+="Both Fedora installs required WebKitGTK 4.1 and ran JavaScript in a local browser block.\n\n"
+else:
+    message+="EL 10 installed without EPEL, WPE or WebKit and selected the system browser for links.\n\n"
 message+="Passed RPM signing key, DNF origin, fresh install, CLI, shell, reconnect, desktop, Weston, signed lower-revision upgrade, removal and user data checks.\n"
 message+="\nA second clean root passed installation with default weak dependencies, a current-version upgrade, CLI and KWin reattachment, removal, user data checks and repository disablement.\n"
 if sys.argv[4]:

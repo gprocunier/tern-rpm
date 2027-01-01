@@ -8,7 +8,7 @@
 
 Name:           tern
 Version:        1.0.8
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Multiplexing graphical terminal from Stencil
 # See packaging/license-policy.json and the full upstream notices.
 License:        MIT AND Apache-2.0 AND (Apache-2.0 WITH LLVM-exception) AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND CDLA-Permissive-2.0 AND ISC AND MIT-0 AND MPL-2.0 AND Unicode-3.0 AND Zlib AND Unlicense AND LicenseRef-Fedora-UltraPermissive AND OFL-1.1 AND OFL-1.1-RFN AND Bitstream-Vera AND LPPL-1.3c AND CC-BY-4.0 AND CC0-1.0
@@ -25,6 +25,7 @@ Source6:        https://static.rust-lang.org/dist/%{rust_date}/cargo-nightly-aar
 Source7:        https://static.rust-lang.org/dist/%{rust_date}/rustc-nightly-aarch64-unknown-linux-gnu.tar.xz
 Source8:        https://static.rust-lang.org/dist/%{rust_date}/rust-std-nightly-aarch64-unknown-linux-gnu.tar.xz
 Patch0:         rpm-ownership.patch
+Patch1:         el10-browser.patch
 ExclusiveArch:  x86_64 aarch64
 
 BuildRequires:  bash
@@ -45,7 +46,7 @@ BuildRequires:  tar
 BuildRequires:  xz
 BuildRequires:  zstd
 
-# The desktop backend loads these at runtime. Browser engines are optional.
+# Tern loads these libraries at runtime, outside RPM's ELF dependency scan.
 Requires:       bash
 Requires:       fontconfig
 Requires:       hicolor-icon-theme
@@ -59,6 +60,10 @@ Requires:       mesa-dri-drivers
 Requires:       libEGL_mesa.so.0()(64bit)
 Requires:       libvulkan.so.1()(64bit)
 Requires:       xkeyboard-config
+%if 0%{?rhel} != 10
+# Browser blocks need the GTK 3 / libsoup 3 ABI, including on minimal installs.
+Requires:       libwebkit2gtk-4.1.so.0()(64bit)
+%endif
 Recommends:     libGLESv2.so.2()(64bit)
 Recommends:     libxkbcommon-x11.so.0()(64bit)
 Recommends:     xdg-utils
@@ -67,6 +72,12 @@ Recommends:     xdg-utils
 Tern is a terminal emulator with persistent shell sessions, tabs, splits
 and a command-line interface. The session daemon runs as the current user.
 This package is built from source. DNF manages application updates.
+%if 0%{?rhel} == 10
+Web links open in the system browser by default. Enterprise Linux 10
+does not ship a supported engine for embedded browser blocks.
+%else
+Embedded browser blocks use WebKitGTK 4.1.
+%endif
 
 %prep
 echo '%{linux_sha256}  %{SOURCE0}' | sha256sum -c -
@@ -78,6 +89,9 @@ checks="$PWD/rpm/verification"
 sources=$(dirname "%{SOURCE3}")
 (cd "$sources" && sha256sum -c "$checks/prepared.sha256" && sha256sum -c "$checks/toolchain.sha256")
 %patch -P 0 -p1
+%if 0%{?rhel} == 10
+%patch -P 1 -p1
+%endif
 # Upstream v1.0.7 describes two historic snapshots but omits both blobs.
 # Gate exactly that test module. When the fixtures ship, run it as well.
 bash rpm/packaging/test-fixtures.sh
@@ -118,6 +132,10 @@ python3 rpm/scripts/smoke.py "%{buildroot}%{_bindir}/tern" '%{version}' '%{upstr
 %{_datadir}/icons/hicolor/*/apps/%{appid}.png
 
 %changelog
+* Fri Jan 01 2027 Greg Procunier <49077358+gprocunier@users.noreply.github.com> - 1.0.8-2
+- Require WebKitGTK 4.1 for Fedora browser blocks
+- Open web links in the system browser by default on Enterprise Linux 10
+
 * Thu Dec 31 2026 GitHub Actions <41898282+github-actions[bot]@users.noreply.github.com> - 1.0.8-1
 - Update to v1.0.8
 

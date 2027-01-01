@@ -15,19 +15,21 @@ from trust import ROOT, SHA256, VERSION, pins, require, verify_manifest
 
 def previous_release(data, target, nevra, root=ROOT / "tests/fixtures"):
     """Select an older, recorded COPR artifact for the same distro ABI and architecture."""
-    current = tuple(map(int, data["version"].split(".")))
+    current = (*map(int, data["version"].split(".")), int(data["release"]))
     choices = {}
     suffix = nevra.rsplit(".", 2)[-2:]
     for path in root.glob("*/published.json"):
         record = json.loads(path.read_text())
         version = record["version"]
         require(path.parent.name == version and re.fullmatch(VERSION, version), "Bad prior version")
-        rank = tuple(map(int, version.split(".")))
-        if rank >= current or target not in record["packages"]:
+        if target not in record["packages"]:
             continue
-        old = record["packages"][target]
         rev, bid = record["release"], record["build"]
         require(type(rev) is int and type(bid) is int and min(rev, bid) > 0, "Bad prior build")
+        rank = (*map(int, version.split(".")), rev)
+        if rank >= current:
+            continue
+        old = record["packages"][target]
         if old["nevra"].rsplit(".", 2)[-2:] != suffix:
             continue
         expected = f"tern-{version}-{rev}." + ".".join(suffix)

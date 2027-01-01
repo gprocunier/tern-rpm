@@ -41,6 +41,12 @@ rpm -V tern
 /usr/bin/tern
 ```
 
+### Web links and browser blocks
+
+**Fedora 45 and Rawhide.** Starting with `1.0.8-2`, installing or upgrading Tern pulls in [WebKitGTK 4.1](https://packages.fedoraproject.org/pkgs/webkitgtk/webkit2gtk4.1/) even with weak dependencies disabled. The RPM requires `libwebkit2gtk-4.1.so.0()(64bit)` because Tern loads it dynamically. If a running window already reported a missing web engine, run `tern restart` after upgrading. The session daemon keeps the shells running.
+
+**CentOS Stream 10 and RHEL 10.** [RHEL 10 removed WebKitGTK](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/pdf/10.0_release_notes/Red_Hat_Enterprise_Linux-10-10.0_Release_Notes-en-US.pdf#page=155). BaseOS and AppStream provide neither engine that Tern supports. The [EL 10 patch](el10-browser.patch) defaults web links to the system browser and respects an existing link preference. A desktop browser and `xdg-utils` are needed for external links. Embedded browser blocks and browser automation remain unavailable with the standard EL repositories.
+
 ## Update and removal
 
 Use `sudo dnf upgrade tern`. Save work before quitting any active shells. Use `sudo dnf remove tern` to remove the package. To stop using the repository, run `sudo dnf copr disable greg-at-redhat/tern`. These operations leave user settings and data in your home directory.
@@ -65,7 +71,7 @@ The [COPR eligibility rules](https://docs.copr.fedorainfracloud.org/user_documen
 - [linux-inputs.py](scripts/linux-inputs.py) generates a Linux resolution overlay using the pinned Cargo lockfile-path setting. The derived lock changes only the source and checksum of the explicit local paths. The unsupported Windows import libraries, WebView2 bindings and unused CC0-only `tiny-keccak` are excluded. Metadata-only replacements deliberately cannot compile. The required CC0-only `to_method` is replaced by [two independently implemented MIT conversion methods](packaging/to_method.rs) using standard Rust traits. For dual-licensed crates the build uses the allowed alternative. Non-Linux objects and test binaries in four source crates are pruned only after checksum verification.
 - The 1.0.8 inventory also pins the [MIT licensed Octicons GitHub mark](https://github.com/primer/octicons/blob/b5a1530f441e5b2f7b3c874fe669c5d0d1838d9c/icons/mark-github-16.svg). The copyright and permission notice is in `THIRD-PARTY-NOTICES.txt`. The GitLab derivative lacks clear redistribution terms in that inventory, so the Linux source uses the generic icon for it as well.
 - [policy.py](scripts/policy.py) compares license declarations, notices and font digests to the [reviewed inventory](packaging/license-policy.json). Unexpected changes require review. Inspect new texts and actual inputs against [Fedora's license data](https://docs.fedoraproject.org/en-US/legal/allowed-licenses/) before updating the inventory. Never approve a new inventory solely because it was generated.
-- Native EL builds target the original CentOS Stream and RHEL chroots. No external build repos are configured. The monitor checks the actual build log for EPEL and distinguishes CRB or CodeReady Builder metadata from package transactions. Runtime tests allow only BaseOS, AppStream and this COPR on EL. WPE and WebKitGTK are optional. Wayland, EGL and Mesa software rendering are explicit runtime requirements. X11 keyboard integration and optional system helpers are weak dependencies.
+- Native EL builds target the original CentOS Stream and RHEL chroots. No external build repos are configured. The monitor checks the actual build log for EPEL and distinguishes CRB or CodeReady Builder metadata from package transactions. Runtime tests allow only BaseOS, AppStream and this COPR on EL. Wayland, EGL and Mesa software rendering are explicit runtime requirements. X11 keyboard integration and optional system helpers are weak dependencies.
 
 ### Tests and limitations
 
@@ -73,7 +79,7 @@ The [COPR eligibility rules](https://docs.copr.fedorainfracloud.org/user_documen
 
 The verification matrix uses separate native Linux x86_64 and Arm64 runners. Each job checks the build ID, tag, target state, RPM metadata and full build logs (including the native compiler, locked offline flags, release commit and tests), then starts a fresh image, explicitly selects the chroot and checks the COPR key, signature, DNF origin of Tern and every new EL dependency, NEVRA, ELF machine, full commit, desktop entries and runtime dependencies. An unprivileged test user starts a shell, detaches and reconnects to the same process.
 
-Each target gets two isolated Wayland tests. Weston exercises the minimal installation. KDE KWin exercises the default installation in a separate root with its own user, sockets and caches. Each test requires a rendered frame, shell output, a second window and reattachment to the same shell PID. The [Fedora 45 helper](tests/Helperfile) keeps compositor dependencies out of the client root. KWin runs on a virtual display with all Linux capabilities dropped. The helper uses a byte-checked copy of KWin without the original scheduling capability. Coverage is limited to software rendering. Full Plasma integration, physical GPUs and optional browser engines are outside these checks.
+Each target gets two isolated Wayland tests. Weston exercises the minimal installation. KDE KWin exercises the default installation in a separate root with its own user, sockets and caches. Each test requires a rendered frame, shell output, a second window and reattachment to the same shell PID. On Fedora, both tests also check the installed browser requirement and provider, open a local HTML file in a native Tern browser block and wait for JavaScript to change the page title. On EL 10, both tests check that Tern directs a web link to the default browser before trying to load it. The [Fedora 45 helper](tests/Helperfile) keeps compositor dependencies out of the client root. KWin runs on a virtual display with all Linux capabilities dropped. The helper uses a byte-checked copy of KWin without the original scheduling capability. Coverage is limited to software rendering. Full Plasma integration and physical GPUs are outside these checks.
 
 The `make_srpm` results can put only the local `rpmbuild -bs` step in `build.log.gz`. Verification reads `builder-live.log.gz` and `root.log.gz` together for the source and binary steps. DNF metadata may refer to a Pulp `Packages/t/` path or a per-build directory. The verifier checks the exact location for the selected chroot and compares the SHA-256 of the file fetched by DNF with the signed artifact in the specific build directory. Neither the downloaded reference file nor cached RPMs are passed to the clean root.
 
@@ -81,7 +87,7 @@ Each job uses two independent containers made from the same freshly pulled image
 
 Upgrade coverage always includes an unpublished, locally signed lower `Release: 0.1.test` of the same executable, made in a disposable offline helper, followed by a normal DNF upgrade from COPR. The fixture retains the verified RPM’s Vendor field so Rawhide’s vendor policy applies to an ordinary same-vendor upgrade. Its packager and temporary signing key identify the fixture as a local test. No test package or test signing key is published.
 
-When COPR retains a [recorded earlier release](tests/fixtures/) for the same target and distro release, the first container also checks a real version upgrade. It verifies the prior upstream manifest, RPM digest, signature, project key and identity before downgrading. It runs the old shell test, clears the cache, upgrades through DNF and verifies the new binary and preserved user data. A missing archive is reported separately. Invalid signatures, wrong digests and network outages fail the job.
+When COPR retains a [recorded earlier release](tests/fixtures/) for the same target and distro release, the first container also checks a real upgrade. It selects the newest earlier RPM, including an earlier packaging revision of the same upstream version. It verifies the prior upstream manifest, RPM digest, signature, project key and identity before downgrading. It runs the old shell test, clears the cache, upgrades through DNF and verifies the new binary and preserved user data. A missing archive is reported separately. Invalid signatures, wrong digests and network outages fail the job.
 
 The RHEL COPR builds run in the selected RHEL chroots. The [installed tests](tests/installed/) can also load the signed release in fresh native RHEL roots after publication. The monitor checks results from the exact parent build and compares the installed RPM header with the one DNF downloaded. Hosted lifecycle checks use UBI 10 in the absence of an entitled RHEL image. **UBI results stay incomplete for the full RHEL lifecycle.** To complete those operations, use an authorized native environment on each architecture with an entitled image and the corresponding RHEL BaseOS and AppStream repositories. Keep subscription material out of this repository and public jobs.
 
@@ -150,7 +156,7 @@ For a transient build failure or missed delivery, use an authenticated workstati
 
 ```bash
 git fetch origin main --tags
-tag=tern-1.0.8-1  # substitute the affected immutable tag
+tag=tern-1.0.8-2  # substitute the affected immutable tag
 git switch --detach "$tag"
 python3 scripts/reconcile.py "$tag" --retry fedora-rawhide-aarch64
 python3 scripts/reconcile.py "$tag" --wait 600 --retry fedora-rawhide-aarch64 --execute

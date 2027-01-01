@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -41,6 +42,59 @@ def load_worker():
 class RuntimePolicy(unittest.TestCase):
     def setUp(self):
         self.worker = load_worker()
+
+    def test_fedora_needs_a_hard_requirement_and_installed_webkitgtk_provider(self):
+        worker = self.worker
+        worker.TARGET = "fedora-45-x86_64"
+        library = "libwebkit2gtk-4.1.so.0()(64bit)"
+        with patch.object(worker, "run", return_value="webkit2gtk4.1-2.54.5") as run:
+            for deps in ([], ["libwebkitgtk-6.0.so.4()(64bit)"], ["webkit2gtk4.1-devel"]):
+                with self.subTest(deps=deps), self.assertRaisesRegex(RuntimeError, "hard WebKit"):
+                    worker.verify_requirements(deps)
+            worker.verify_requirements([library])
+            run.assert_called_once_with("rpm", "-q", "--whatprovides", library)
+            run.return_value = ""
+            with self.assertRaisesRegex(RuntimeError, "provider"):
+                worker.verify_requirements([library])
+
+    def test_el10_does_not_require_an_unavailable_browser_or_epel(self):
+        for target in ("centos-stream-10-aarch64", "rhel-10-x86_64"):
+            self.worker.TARGET = target
+            self.worker.verify_requirements(["bash", "libEGL.so.1()(64bit)"])
+            for dependency in ("epel-release", "libwebkit2gtk-4.1.so.0()(64bit)", "libWPEWebKit"):
+                with (
+                    self.subTest(target=target, dependency=dependency),
+                    self.assertRaises(RuntimeError),
+                ):
+                    self.worker.verify_requirements([dependency])
+
+    def test_browser_load_error_fails_even_when_the_block_opens_and_is_closed(self):
+        def cli(command, request, *args):
+            op = json.loads(request)
+            commands.append(op["op"])
+            if op["op"] == "open":
+                return '{"ok":{"block":42}}'
+            self.assertEqual(op["block"], 42)
+            if op["op"] == "state":
+                return '{"ok":{"loading":false,"error":"libwebkit2gtk-4.1.so.0 not found"}}'
+            return '{"ok":{}}'
+
+        commands = []
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(RuntimeError, "libwebkit"):
+            desktop.exercise_browser(cli, "7", Path(tmp))
+        self.assertEqual(commands, ["open", "state", "close"])
+
+    def test_external_links_require_the_explicit_default_browser_response(self):
+        def rejected(message):
+            output = json.dumps({"error": {"kind": "unsupported", "message": message}})
+            return Mock(side_effect=subprocess.CalledProcessError(1, "tern", output=output))
+
+        with redirect_stdout(StringIO()):
+            desktop.check_external_links(rejected("web links open in the default browser here"), "7")
+        with self.assertRaisesRegex(RuntimeError, "Unexpected browser error"):
+            desktop.check_external_links(rejected("missing web engine"), "7")
+        with self.assertRaisesRegex(RuntimeError, "embedded browser"):
+            desktop.check_external_links(Mock(return_value='{"ok":{"block":42}}'), "7")
 
     def test_close_second_window_via_daemon_to_avoid_recovery_mode(self):
         gui = Mock()
@@ -105,15 +159,22 @@ class RuntimePolicy(unittest.TestCase):
                     ["WAYLAND_DISPLAY=" + display],
                 )
 
+    def test_packaging_upgrade_prefers_previous_revision_of_same_upstream_version(self):
+        previous = evidence.previous_release(
+            {"version": "1.0.8", "release": "2"}, "fedora-45-x86_64", "tern-1.0.8-2.fc45.x86_64"
+        )
+        self.assertEqual(previous["nevra"], "tern-1.0.8-1.fc45.x86_64")
+        self.assertEqual(previous["build"], 11624488)
+
     def test_recorded_upgrade_requires_older_signed_release_and_matching_abi(self):
         target = self.worker.TARGET
         nevra = "tern-1.0.8-1.el10.aarch64"
-        current = {"version": "1.0.8"}
+        current = {"version": "1.0.8", "release": "1"}
         old = evidence.previous_release(current, target, nevra)
         self.assertEqual(old["build"], 11623317)
         self.assertEqual(old["nevra"], self.worker.PLAN["nevra"])
         for version in ("1.0.6", "1.0.7"):
-            self.assertIsNone(evidence.previous_release({"version": version}, target, nevra))
+            self.assertIsNone(evidence.previous_release(dict(current, version=version), target, nevra))
         for other in ("tern-1.0.8-1.el11.aarch64", "tern-1.0.8-1.el10.x86_64"):
             self.assertIsNone(evidence.previous_release(current, target, other))
         with tempfile.TemporaryDirectory() as temp:
@@ -133,7 +194,7 @@ class RuntimePolicy(unittest.TestCase):
     def test_archived_rpm_expiry_is_visible_and_tampering_never_runs_dnf(self):
         worker = self.worker
         worker.PLAN["previous"] = evidence.previous_release(
-            {"version": "1.0.8"}, worker.TARGET, "tern-1.0.8-1.el10.aarch64"
+            {"version": "1.0.8", "release": "1"}, worker.TARGET, "tern-1.0.8-1.el10.aarch64"
         )
         output = StringIO()
         with patch.object(worker, "dnf") as dnf, patch.object(worker, "urlopen") as get:
